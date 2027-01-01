@@ -25,6 +25,16 @@ const CHECKERBOARD_STYLE = {
   backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
 }
 
+// Un resto claro no se nota sobre los cuadros grises, ni uno oscuro sobre negro: el operador elige
+// el fondo contra el que mejor se ve lo que falta borrar. Es solo visual, no se guarda en el PNG.
+const BACKGROUNDS = [
+  { label: 'Cuadros', style: CHECKERBOARD_STYLE },
+  { label: 'Blanco', style: { backgroundColor: '#ffffff' } },
+  { label: 'Negro', style: { backgroundColor: '#000000' } },
+  { label: 'Verde', style: { backgroundColor: '#22c55e' } },
+  { label: 'Fucsia', style: { backgroundColor: '#d946ef' } },
+]
+
 /**
  * Pincel de borrado sobre el PNG ya recortado, para cuando el algoritmo automático deja
  * relleno sin perforar (marcos oscuros, sombras del propio cristal — casos que el recorte
@@ -38,6 +48,7 @@ export function FrameImageEditor({ imageFile, onConfirm, onCancel }) {
   const [brushSize, setBrushSize] = useState(BRUSH_SIZES[1].value)
   const [tool, setTool] = useState('brush')
   const [canUndo, setCanUndo] = useState(false)
+  const [background, setBackground] = useState(BACKGROUNDS[0])
   const [dimensions, setDimensions] = useState(null)
 
   useEffect(() => {
@@ -141,8 +152,13 @@ export function FrameImageEditor({ imageFile, onConfirm, onCancel }) {
     if (tool !== 'brush') return
     ctx.beginPath()
     ctx.arc(x, y, brushSize / 2, 0, Math.PI * 2)
-    ctx.strokeStyle = 'rgba(15, 23, 42, 0.7)'
-    ctx.lineWidth = Math.max(1, brushSize * 0.03)
+    // Borde claro debajo de uno oscuro: el cursor se ve sobre cualquiera de los fondos.
+    const lineWidth = Math.max(1, brushSize * 0.03)
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)'
+    ctx.lineWidth = lineWidth * 3
+    ctx.stroke()
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.9)'
+    ctx.lineWidth = lineWidth
     ctx.stroke()
   }
 
@@ -252,9 +268,25 @@ export function FrameImageEditor({ imageFile, onConfirm, onCancel }) {
             : 'Hacé click sobre el relleno: borra toda la zona conectada de color parecido de una.'}
         </p>
 
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm font-medium text-slate-700">Fondo:</span>
+          {BACKGROUNDS.map((option) => (
+            <button
+              key={option.label}
+              type="button"
+              onClick={() => setBackground(option)}
+              aria-pressed={background === option}
+              className="flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-600 hover:bg-slate-200 aria-pressed:bg-sky-700 aria-pressed:text-white"
+            >
+              <span className="h-4 w-4 rounded-full border border-slate-400" style={option.style} />
+              {option.label}
+            </button>
+          ))}
+        </div>
+
         <div
           className="relative mx-auto overflow-auto rounded-lg border border-slate-200"
-          style={CHECKERBOARD_STYLE}
+          style={background.style}
         >
           {dimensions && (
             <>

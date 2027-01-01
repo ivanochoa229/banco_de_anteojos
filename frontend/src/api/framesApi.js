@@ -10,11 +10,11 @@ export const framesApi = {
   // Baja definitiva (rotura, deterioro). Solo válida desde el inventario disponible.
   discard: (frameId) => apiFetch(`/v1/frames/${frameId}/disposal`, { method: 'PUT' }),
   // Foto del marco. file es la recortada para el probador virtual y es opcional. Subir otra
-  // reemplaza la anterior.
+  // reemplaza la anterior. Sin originalFile solo se corrige el recorte.
   uploadImage: (frameId, file, originalFile) => {
     const body = new FormData()
     if (file) body.append('file', file)
-    body.append('originalFile', originalFile)
+    if (originalFile) body.append('originalFile', originalFile)
     return apiFetch(`/v1/frames/${frameId}/image`, { method: 'PUT', body })
   },
   // Devuelve una URL firmada que vence: se pide en el momento de usarla, no se guarda.

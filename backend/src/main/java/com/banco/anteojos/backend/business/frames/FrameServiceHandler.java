@@ -102,6 +102,9 @@ public class FrameServiceHandler implements FrameService {
 	public FrameResponseDto uploadFrameImage(Long frameId, FrameImageUploadRequestDto image,
 			FrameImageUploadRequestDto sourcePhoto) {
 		Frame frame = findFrame(frameId);
+		if (sourcePhoto == null) {
+			return replaceCutOut(frame, image);
+		}
 		// Se validan las dos antes de subir nada, para no dejar en R2 la mitad de un par rechazado.
 		String extension = image == null ? null : validateImage(image);
 		String sourceExtension = validateSourcePhoto(sourcePhoto);
@@ -119,8 +122,27 @@ public class FrameServiceHandler implements FrameService {
 				sourcePhoto.originalName());
 		FrameResponseDto response = toResponse(frameRepository.save(frame));
 
-		// Limpiar las fotos reemplazadas no es crítico: si falla queda un huérfano en R2, pero el
-		// marco ya apunta a las nuevas y el operador no tiene por qué enterarse.
+		deleteReplaced(frameId, previousKeys);
+		return response;
+	}
+
+	/** Corrige el recorte de un marco que ya está en el probador: la foto original no cambia. */
+	private FrameResponseDto replaceCutOut(Frame frame, FrameImageUploadRequestDto image) {
+		if (image == null || !frame.hasImage()) {
+			throw new InvalidFrameImageException("Falta la foto original del marco");
+		}
+		String key = "frames/%d/%s.%s".formatted(frame.getId(), UUID.randomUUID(), validateImage(image));
+		r2StorageClient.upload(key, image.content(), image.contentType());
+
+		String previousKey = frame.replaceImage(key, image.contentType(), image.originalName());
+		FrameResponseDto response = toResponse(frameRepository.save(frame));
+		deleteReplaced(frame.getId(), List.of(previousKey));
+		return response;
+	}
+
+	// Limpiar las fotos reemplazadas no es crítico: si falla queda un huérfano en R2, pero el
+	// marco ya apunta a las nuevas y el operador no tiene por qué enterarse.
+	private void deleteReplaced(Long frameId, List<String> previousKeys) {
 		for (String previousKey : previousKeys) {
 			try {
 				r2StorageClient.delete(previousKey);
@@ -128,7 +150,6 @@ public class FrameServiceHandler implements FrameService {
 				log.warn("No se pudo borrar la foto reemplazada {} del marco {}", previousKey, frameId, e);
 			}
 		}
-		return response;
 	}
 
 	@Override
