@@ -88,7 +88,8 @@ public class Frame {
 
 	/**
 	 * Adjunta la foto del marco (recortada y original) y devuelve las keys que reemplazó, para que
-	 * quien llama pueda borrar esos objetos en R2.
+	 * quien llama pueda borrar esos objetos en R2. Los datos de la recortada van en null cuando el
+	 * marco no se carga para el probador.
 	 */
 	public List<String> attachImage(String key, String contentType, String originalName, String sourceKey,
 			String sourceContentType, String sourceName) {

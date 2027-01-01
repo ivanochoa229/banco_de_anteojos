@@ -394,6 +394,24 @@ class FrameServiceHandlerTest {
 	}
 
 	@Test
+	void UploadFrameImage_WithoutTryOnImage() {
+		Frame frame = frame("A-1001");
+		frame.attachImage("frames/1/vieja.png", "image/png", "vieja.png", "frames/1/source/vieja.jpg", "image/jpeg",
+				"vieja.jpg");
+		mockFind(frame);
+
+		FrameResponseDto response = frameServiceHandler.uploadFrameImage(1L, null, sourceRequest());
+
+		assertThat(response.imageOriginalName()).isNull();
+		assertThat(response.sourcePhotoName()).isEqualTo("foto.jpg");
+		verify(r2StorageClient).upload(startsWith("frames/1/source/"), any(), eq("image/jpeg"));
+		verify(r2StorageClient, never()).upload(any(), any(), eq("image/png"));
+		// El recorte viejo era de la foto reemplazada: el marco sale del probador.
+		verify(r2StorageClient).delete("frames/1/vieja.png");
+		verify(r2StorageClient).delete("frames/1/source/vieja.jpg");
+	}
+
+	@Test
 	void UploadFrameImage_WhenFileIsJpeg() {
 		when(frameRepository.findById(1L)).thenReturn(Optional.of(frame("A-1001")));
 

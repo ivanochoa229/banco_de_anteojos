@@ -90,6 +90,19 @@ class FrameImageE2ETest {
 	}
 
 	@Test
+	void UploadFrameImage_WithoutTryOnImage() throws Exception {
+		mockMvc.perform(multipart(HttpMethod.PUT, "/v1/frames/400000/image")
+						.file(jpg())
+						.header(HttpHeaders.AUTHORIZATION, bearerToken()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.sourcePhotoName").value("foto.jpg"));
+
+		Frame saved = frameRepository.findById(400000L).orElseThrow();
+		assertThat(saved.hasImage()).isFalse();
+		assertThat(saved.getSourcePhotoKey()).startsWith("frames/400000/source/").endsWith(".jpg");
+	}
+
+	@Test
 	void UploadFrameImage_WhenFileIsJpeg() throws Exception {
 		mockMvc.perform(multipart(HttpMethod.PUT, "/v1/frames/400000/image")
 						.file(new MockMultipartFile("file", "marco.jpg", "image/jpeg", new byte[] { 1 }))

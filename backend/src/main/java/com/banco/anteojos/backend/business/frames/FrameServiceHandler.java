@@ -103,16 +103,20 @@ public class FrameServiceHandler implements FrameService {
 			FrameImageUploadRequestDto sourcePhoto) {
 		Frame frame = findFrame(frameId);
 		// Se validan las dos antes de subir nada, para no dejar en R2 la mitad de un par rechazado.
-		String extension = validateImage(image);
+		String extension = image == null ? null : validateImage(image);
 		String sourceExtension = validateSourcePhoto(sourcePhoto);
 
-		String key = "frames/%d/%s.%s".formatted(frameId, UUID.randomUUID(), extension);
+		String key = null;
+		if (image != null) {
+			key = "frames/%d/%s.%s".formatted(frameId, UUID.randomUUID(), extension);
+			r2StorageClient.upload(key, image.content(), image.contentType());
+		}
 		String sourceKey = "frames/%d/source/%s.%s".formatted(frameId, UUID.randomUUID(), sourceExtension);
-		r2StorageClient.upload(key, image.content(), image.contentType());
 		r2StorageClient.upload(sourceKey, sourcePhoto.content(), sourcePhoto.contentType());
 
-		List<String> previousKeys = frame.attachImage(key, image.contentType(), image.originalName(), sourceKey,
-				sourcePhoto.contentType(), sourcePhoto.originalName());
+		List<String> previousKeys = frame.attachImage(key, image == null ? null : image.contentType(),
+				image == null ? null : image.originalName(), sourceKey, sourcePhoto.contentType(),
+				sourcePhoto.originalName());
 		FrameResponseDto response = toResponse(frameRepository.save(frame));
 
 		// Limpiar las fotos reemplazadas no es crítico: si falla queda un huérfano en R2, pero el
