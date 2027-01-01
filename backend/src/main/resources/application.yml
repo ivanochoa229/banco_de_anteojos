@@ -19,7 +19,7 @@ spring:
   servlet:
     multipart:
       max-file-size: 10MB
-      max-request-size: 10MB
+      max-request-size: 25MB     # la foto del marco sube recortada y original juntas
   # SMTP para notificaciones de turnos (RF-22). Sin MAIL_HOST el envío se saltea con un log:
   # las notificaciones son best effort y nunca cortan el flujo.
   mail:

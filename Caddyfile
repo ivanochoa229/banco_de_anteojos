@@ -32,7 +32,7 @@ api.{$DOMAIN} {
 	respond @actuator 404
 
 	request_body {
-		max_size 15MB   # PDFs de ANSES / fotos; debe coincidir con el multipart de Spring
+		max_size 25MB   # fotos de marco (recortada + original); debe coincidir con max-request-size de Spring
 	}
 
 	reverse_proxy api:8080

@@ -44,6 +44,12 @@ public class FrameServiceHandler implements FrameService {
 			"image/png", "png",
 			"image/webp", "webp");
 
+	/** La original no va al probador, así que además admite el JPG que sacan las cámaras. */
+	private static final Map<String, String> ALLOWED_SOURCE_PHOTO_TYPES = Map.of(
+			"image/jpeg", "jpg",
+			"image/png", "png",
+			"image/webp", "webp");
+
 	private final FramePostgresSqlRepository frameRepository;
 	private final R2StorageClient r2StorageClient;
 
@@ -93,19 +99,25 @@ public class FrameServiceHandler implements FrameService {
 	}
 
 	@Override
-	public FrameResponseDto uploadFrameImage(Long frameId, FrameImageUploadRequestDto request) {
+	public FrameResponseDto uploadFrameImage(Long frameId, FrameImageUploadRequestDto image,
+			FrameImageUploadRequestDto sourcePhoto) {
 		Frame frame = findFrame(frameId);
-		String extension = validateImage(request);
+		// Se validan las dos antes de subir nada, para no dejar en R2 la mitad de un par rechazado.
+		String extension = validateImage(image);
+		String sourceExtension = validateSourcePhoto(sourcePhoto);
 
 		String key = "frames/%d/%s.%s".formatted(frameId, UUID.randomUUID(), extension);
-		r2StorageClient.upload(key, request.content(), request.contentType());
+		String sourceKey = "frames/%d/source/%s.%s".formatted(frameId, UUID.randomUUID(), sourceExtension);
+		r2StorageClient.upload(key, image.content(), image.contentType());
+		r2StorageClient.upload(sourceKey, sourcePhoto.content(), sourcePhoto.contentType());
 
-		String previousKey = frame.attachImage(key, request.contentType(), request.originalName());
+		List<String> previousKeys = frame.attachImage(key, image.contentType(), image.originalName(), sourceKey,
+				sourcePhoto.contentType(), sourcePhoto.originalName());
 		FrameResponseDto response = toResponse(frameRepository.save(frame));
 
-		// Limpiar la foto reemplazada no es crítico: si falla queda un huérfano en R2, pero el
-		// marco ya apunta a la nueva y el operador no tiene por qué enterarse.
-		if (previousKey != null) {
+		// Limpiar las fotos reemplazadas no es crítico: si falla queda un huérfano en R2, pero el
+		// marco ya apunta a las nuevas y el operador no tiene por qué enterarse.
+		for (String previousKey : previousKeys) {
 			try {
 				r2StorageClient.delete(previousKey);
 			} catch (RuntimeException e) {
@@ -121,21 +133,44 @@ public class FrameServiceHandler implements FrameService {
 		if (!frame.hasImage()) {
 			throw new FrameImageNotFoundException();
 		}
-		PresignedUrl presigned = r2StorageClient.presignedGetUrl(frame.getImageKey());
-		return new FrameImageResponseDto(presigned.url(), presigned.expiresAt(),
-				frame.getImageOriginalName(), frame.getImageContentType());
+		return toImageResponse(frame.getImageKey(), frame.getImageOriginalName(), frame.getImageContentType());
+	}
+
+	@Override
+	public FrameImageResponseDto getFrameSourcePhoto(Long frameId) {
+		Frame frame = findFrame(frameId);
+		if (!frame.hasSourcePhoto()) {
+			throw new FrameImageNotFoundException("El marco no tiene guardada la foto original");
+		}
+		return toImageResponse(frame.getSourcePhotoKey(), frame.getSourcePhotoName(),
+				frame.getSourcePhotoContentType());
+	}
+
+	private FrameImageResponseDto toImageResponse(String key, String fileName, String contentType) {
+		PresignedUrl presigned = r2StorageClient.presignedGetUrl(key);
+		return new FrameImageResponseDto(presigned.url(), presigned.expiresAt(), fileName, contentType);
 	}
 
 	/** Devuelve la extensión que corresponde al content type, ya validado. */
 	private String validateImage(FrameImageUploadRequestDto request) {
+		return validateFile(request, ALLOWED_IMAGE_TYPES,
+				"La foto del marco debe ser PNG o WEBP con el fondo recortado: un JPG no tiene "
+						+ "transparencia y en el probador se vería como un recuadro sobre la cara");
+	}
+
+	private String validateSourcePhoto(FrameImageUploadRequestDto request) {
+		return validateFile(request, ALLOWED_SOURCE_PHOTO_TYPES, "La foto original debe ser JPG, PNG o WEBP");
+	}
+
+	private String validateFile(FrameImageUploadRequestDto request, Map<String, String> allowedTypes,
+			String typeError) {
 		if (request.content() == null || request.content().length == 0) {
 			throw new InvalidFrameImageException("El archivo está vacío");
 		}
-		String extension = ALLOWED_IMAGE_TYPES.get(request.contentType());
+		// Map.of no admite buscar una clave null, y un multipart puede venir sin content type.
+		String extension = request.contentType() == null ? null : allowedTypes.get(request.contentType());
 		if (extension == null) {
-			throw new InvalidFrameImageException(
-					"La foto del marco debe ser PNG o WEBP con el fondo recortado: un JPG no tiene "
-							+ "transparencia y en el probador se vería como un recuadro sobre la cara");
+			throw new InvalidFrameImageException(typeError);
 		}
 		return extension;
 	}
@@ -221,7 +256,7 @@ public class FrameServiceHandler implements FrameService {
 	private FrameResponseDto toResponse(Frame frame) {
 		return new FrameResponseDto(frame.getId(), frame.getDonorId(), frame.getSealCode(),
 				frame.getFrameType(), frame.getMaterial(), frame.getLensWidthMm(), frame.getBridgeWidthMm(),
-				frame.getTempleLengthMm(), frame.getStatus(), frame.getImageOriginalName(),
+				frame.getTempleLengthMm(), frame.getStatus(), frame.getImageOriginalName(), frame.getSourcePhotoName(),
 				frame.getReceivedAt());
 	}
 }

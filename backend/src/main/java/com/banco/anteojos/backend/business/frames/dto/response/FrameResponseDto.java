@@ -18,5 +18,7 @@ public record FrameResponseDto(
 		FrameStatus status,
 		// null si el marco no tiene foto cargada; el probador virtual solo ofrece los que sí.
 		String imageOriginalName,
+		// null si no se guardó la foto sin recortar (marcos cargados antes de que se guardara).
+		String sourcePhotoName,
 		LocalDateTime receivedAt) {
 }
