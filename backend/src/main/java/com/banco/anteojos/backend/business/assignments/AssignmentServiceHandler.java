@@ -21,6 +21,7 @@ import com.banco.anteojos.backend.business.assignments.dto.response.AssignmentLi
 import com.banco.anteojos.backend.business.assignments.dto.response.AssignmentResponseDto;
 import com.banco.anteojos.backend.business.assignments.dto.response.AssignmentResponsibleIdsDto;
 import com.banco.anteojos.backend.business.assignments.dto.response.AssignmentResponsiblesDto;
+import com.banco.anteojos.backend.business.assignments.dto.response.ContributionResponseDto;
 import com.banco.anteojos.backend.business.assignments.dto.response.DeliveryPhotoResponseDto;
 import com.banco.anteojos.backend.business.assignments.dto.response.MonthlyDeliveryResponseDto;
 import com.banco.anteojos.backend.business.assignments.entities.Assignment;
@@ -168,11 +169,11 @@ public class AssignmentServiceHandler implements AssignmentService {
 	@Override
 	public AssignmentDetailResponseDto buildDetail(AssignmentResponseDto assignment,
 			ApplicantResponseDto applicant, FrameResponseDto frame, DonorResponseDto donor,
-			AssignmentResponsibleIdsDto ids, Map<Long, String> userNames) {
+			AssignmentResponsibleIdsDto ids, Map<Long, String> userNames, ContributionResponseDto contribution) {
 		AssignmentResponsiblesDto responsibles = new AssignmentResponsiblesDto(userNames.get(ids.assignedBy()),
 				userNames.get(ids.sentToOpticianBy()), userNames.get(ids.returnedBy()),
 				userNames.get(ids.deliveredBy()), userNames.get(ids.cancelledBy()));
-		return new AssignmentDetailResponseDto(assignment, applicant, frame, donor, responsibles);
+		return new AssignmentDetailResponseDto(assignment, applicant, frame, donor, responsibles, contribution);
 	}
 
 	@Override

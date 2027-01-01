@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { appointmentsApi } from '../../../api/appointmentsApi'
@@ -12,6 +13,7 @@ import { useListParams } from '../../../lib/useListParams'
 import { AppointmentActions } from '../components/AppointmentActions'
 import { AppointmentReceiptLink } from '../components/AppointmentReceiptLink'
 import { AppointmentStatusBadge } from '../components/AppointmentStatusBadge'
+import { AttentionModal } from '../components/AttentionModal'
 
 const SCOPE_OPTIONS = [
   { value: 'upcoming', label: 'Próximos' },
@@ -35,6 +37,8 @@ export function AppointmentsAgendaPage() {
   const queryClient = useQueryClient()
   const { role } = useAuth()
   const portalPrefix = role === 'ADMIN' ? '/admin' : '/operador'
+
+  const [attending, setAttending] = useState(null)
 
   const filters = queryFor(scope, date)
 
@@ -198,6 +202,16 @@ export function AppointmentsAgendaPage() {
                       )}
                     </td>
                     <td className="px-4 py-3">
+                      {/* Sigue disponible tras marcar la asistencia: el orden no importa. */}
+                      {['SCHEDULED', 'COMPLETED'].includes(appointment.status) && (
+                        <button
+                          type="button"
+                          onClick={() => setAttending(appointment)}
+                          className="mb-2 block text-sm font-semibold text-orange-700 hover:underline"
+                        >
+                          Atender
+                        </button>
+                      )}
                       <AppointmentActions
                         appointment={appointment}
                         days={bookableDays}
@@ -222,6 +236,14 @@ export function AppointmentsAgendaPage() {
         )}
         <Pagination pageData={appointmentsQuery.data} onPageChange={setPage} />
       </div>
+
+      {attending && (
+        <AttentionModal
+          appointment={attending}
+          portalPrefix={portalPrefix}
+          onClose={() => setAttending(null)}
+        />
+      )}
     </Layout>
   )
 }

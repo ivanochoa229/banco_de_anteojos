@@ -30,6 +30,7 @@ import com.banco.anteojos.backend.business.assignments.exception.AssignmentNotFo
 import com.banco.anteojos.backend.business.assignments.exception.DeliveryPhotoNotFoundException;
 import com.banco.anteojos.backend.business.assignments.exception.FrameReservationNotAllowedException;
 import com.banco.anteojos.backend.business.assignments.exception.FrameReservationNotFoundException;
+import com.banco.anteojos.backend.business.assignments.exception.InvalidContributionException;
 import com.banco.anteojos.backend.business.assignments.exception.InvalidDeliveryPhotoException;
 import com.banco.anteojos.backend.business.assignments.exception.InvalidAssignmentTransitionException;
 import com.banco.anteojos.backend.business.catalog.exception.InvalidProductImageException;
@@ -154,6 +155,12 @@ public class GlobalExceptionHandler {
 	@ResponseStatus(HttpStatus.NOT_FOUND)
 	public ErrorResponseDto deliveryPhotoNotFound(DeliveryPhotoNotFoundException e, HttpServletRequest request) {
 		return ErrorResponseDto.of(HttpStatus.NOT_FOUND, e.getMessage(), request.getRequestURI());
+	}
+
+	@ExceptionHandler(InvalidContributionException.class)
+	@ResponseStatus(HttpStatus.BAD_REQUEST)
+	public ErrorResponseDto invalidContribution(InvalidContributionException e, HttpServletRequest request) {
+		return ErrorResponseDto.of(HttpStatus.BAD_REQUEST, e.getMessage(), request.getRequestURI());
 	}
 
 	@ExceptionHandler(InvalidDeliveryPhotoException.class)

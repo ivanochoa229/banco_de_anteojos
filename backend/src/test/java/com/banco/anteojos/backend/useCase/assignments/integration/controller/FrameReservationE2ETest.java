@@ -150,7 +150,7 @@ class FrameReservationE2ETest {
 	}
 
 	private String assignmentBody(long frameId, long prescriptionId) {
-		return "{\"frameId\": %d, \"prescriptionId\": %d}".formatted(frameId, prescriptionId);
+		return "{\"frameId\": %d, \"prescriptionId\": %d, \"contribution\": {\"amount\": 5000, \"paymentMethod\": \"CASH\"}}".formatted(frameId, prescriptionId);
 	}
 
 	@Test

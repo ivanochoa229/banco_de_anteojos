@@ -74,7 +74,7 @@ export function MyAppointmentsPage() {
             {createMutation.isSuccess && (
               <p className="mt-4 text-sm text-green-700">
                 Turno reservado para el {formatDateTime(createMutation.data.scheduledAt)}. Subí el
-                comprobante del bono contribución para confirmarlo.
+                comprobante de la seña del turno para confirmarlo.
               </p>
             )}
           </div>

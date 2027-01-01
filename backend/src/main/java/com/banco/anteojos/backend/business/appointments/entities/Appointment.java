@@ -46,7 +46,7 @@ public class Appointment {
 
 	private LocalDateTime createdAt;
 
-	// Comprobante del bono contribución que confirma el turno. Nulos hasta que se sube.
+	// Comprobante de la seña del turno que confirma el turno. Nulos hasta que se sube.
 	private String receiptKey;
 
 	private String receiptContentType;

@@ -10,6 +10,7 @@ import { FRAME_MATERIAL_LABELS, FRAME_TYPE_LABELS } from '../../frames/labels'
 import { AssignmentActions } from '../components/AssignmentActions'
 import { AssignmentStageBadge } from '../components/AssignmentStageBadge'
 import { AssignmentTimeline } from '../components/AssignmentTimeline'
+import { ContributionSummary } from '../components/ContributionSummary'
 import { DeliveryPhotoLink } from '../components/DeliveryPhotoLink'
 
 function Card({ title, children }) {
@@ -70,7 +71,7 @@ export function AssignmentDetailPage() {
     )
   }
 
-  const { assignment, applicant, frame, donor, responsibles } = detailQuery.data
+  const { assignment, applicant, frame, donor, responsibles, contribution } = detailQuery.data
   const actionError = milestoneMutation.error?.message ?? cancelMutation.error?.message
   const isPending = milestoneMutation.isPending || cancelMutation.isPending
 
@@ -149,6 +150,12 @@ export function AssignmentDetailPage() {
               >
                 #{assignment.prescriptionId}
               </Link>
+            </Field>
+          </Card>
+
+          <Card title="Bono contribución">
+            <Field label="Registrado">
+              <ContributionSummary contribution={contribution} />
             </Field>
           </Card>
 

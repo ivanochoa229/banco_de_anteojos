@@ -2,7 +2,7 @@ package com.banco.anteojos.backend.business.appointments.entities;
 
 /**
  * Todo turno nace PENDING_PAYMENT: pasa a PENDING_REVIEW cuando el beneficiario sube el
- * comprobante de la transferencia del bono contribución (evita que agenden turnos sin intención
+ * comprobante de la transferencia de la seña del turno (evita que agenden turnos sin intención
  * de venir), y recién a SCHEDULED cuando el administrativo revisa ese comprobante y lo aprueba.
  * Si la revisión encuentra un problema, se cancela desde PENDING_REVIEW igual que se cancelaría
  * un turno ya agendado. De SCHEDULED se reprograma (sigue SCHEDULED), se cancela o se registra la

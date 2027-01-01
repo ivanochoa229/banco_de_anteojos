@@ -135,7 +135,7 @@ class ApplicantControllerE2ETest {
 				.andExpect(jsonPath("$.applicantId").value(200000))
 				.andExpect(jsonPath("$.rightAxis").value(90));
 
-		assertThat(prescriptionRepository.findByApplicantId(200000L)).hasSize(1);
+		assertThat(prescriptionRepository.findByApplicantIdOrderByCreatedAtDesc(200000L)).hasSize(1);
 
 		mockMvc.perform(get("/v1/applicants/200000/prescriptions")
 						.header(HttpHeaders.AUTHORIZATION, bearerToken()))

@@ -133,7 +133,8 @@ class IndicatorsE2ETest {
 		String response = mockMvc.perform(post("/v1/applicants/" + APPLICANT_ID + "/assignments")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
-								{"frameId": %d, "prescriptionId": %d}
+								{"frameId": %d, "prescriptionId": %d,
+								 "contribution": {"amount": 5000, "paymentMethod": "CASH"}}
 								""".formatted(frameId, prescriptionId))
 						.header(HttpHeaders.AUTHORIZATION, bearerToken()))
 				.andExpect(status().isCreated())

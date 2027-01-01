@@ -9,7 +9,7 @@ import com.banco.anteojos.backend.business.applicants.entities.Prescription;
 
 public interface PrescriptionPostgresSqlRepository extends JpaRepository<Prescription, Long> {
 
-	List<Prescription> findByApplicantId(Long applicantId);
+	List<Prescription> findByApplicantIdOrderByCreatedAtDesc(Long applicantId);
 
 	boolean existsByApplicantId(Long applicantId);
 

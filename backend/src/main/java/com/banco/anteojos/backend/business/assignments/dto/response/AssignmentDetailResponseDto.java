@@ -13,5 +13,7 @@ public record AssignmentDetailResponseDto(
 		ApplicantResponseDto applicant,
 		FrameResponseDto frame,
 		DonorResponseDto donor,
-		AssignmentResponsiblesDto responsibles) {
+		AssignmentResponsiblesDto responsibles,
+		// Null en las asignaciones anteriores al registro de bonos.
+		ContributionResponseDto contribution) {
 }

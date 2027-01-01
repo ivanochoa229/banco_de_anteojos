@@ -25,7 +25,7 @@ export const appointmentsApi = {
   // Autogestión: el applicantId sale del JWT en el backend, no se manda acá.
   listMine: () => apiFetch('/v1/me/appointments'),
   createMine: (data) => apiFetch('/v1/me/appointments', { method: 'POST', body: data }),
-  // Confirma el turno (PENDING_PAYMENT → SCHEDULED) con el comprobante del bono contribución.
+  // Confirma el turno (PENDING_PAYMENT → SCHEDULED) con el comprobante de la seña del turno.
   uploadReceipt: (appointmentId, file) => {
     const body = new FormData()
     body.append('file', file)

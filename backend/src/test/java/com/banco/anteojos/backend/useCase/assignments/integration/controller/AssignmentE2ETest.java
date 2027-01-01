@@ -127,7 +127,8 @@ class AssignmentE2ETest {
 
 	private String creationBody(Long frameId, Long prescription) {
 		return """
-				{"frameId": %d, "prescriptionId": %d, "notes": "retira el jueves"}
+				{"frameId": %d, "prescriptionId": %d, "notes": "retira el jueves",
+				 "contribution": {"amount": 5000, "paymentMethod": "CASH"}}
 				""".formatted(frameId, prescription);
 	}
 
@@ -485,5 +486,84 @@ class AssignmentE2ETest {
 				.andExpect(jsonPath("$.responsibles.assignedBy").value("Ana Operadora"))
 				.andExpect(jsonPath("$.responsibles.sentToOpticianBy").value("Beto Operador"))
 				.andExpect(jsonPath("$.responsibles.returnedBy").doesNotExist());
+	}
+
+	private String bearerToken(Role role) {
+		return "Bearer " + jwtService.generateToken(
+				new User("Usuario Test", "staff.test@bancoanteojos.org", "hash", role));
+	}
+
+	private String bodyWithContribution(String contribution) {
+		return """
+				{"frameId": %d, "prescriptionId": %d, "contribution": %s}
+				""".formatted(AVAILABLE_FRAME_ID, prescriptionId, contribution);
+	}
+
+	@Test
+	void CreateAssignment_WithoutContribution() throws Exception {
+		mockMvc.perform(post("/v1/applicants/" + APPLICANT_ID + "/assignments")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"frameId": %d, "prescriptionId": %d}
+								""".formatted(AVAILABLE_FRAME_ID, prescriptionId))
+						.header(HttpHeaders.AUTHORIZATION, bearerToken()))
+				.andExpect(status().isBadRequest());
+
+		assertThat(frameStatus(AVAILABLE_FRAME_ID)).isEqualTo(FrameStatus.AVAILABLE);
+	}
+
+	@Test
+	void CreateAssignment_WhenExemptionHasNoReason() throws Exception {
+		mockMvc.perform(post("/v1/applicants/" + APPLICANT_ID + "/assignments")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(bodyWithContribution("{\"exempt\": true}"))
+						.header(HttpHeaders.AUTHORIZATION, bearerToken()))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message")
+						.value("Indicá el motivo de la eximición del bono contribución"));
+	}
+
+	@Test
+	void ListContributions_FiltersByDate() throws Exception {
+		createAssignment(AVAILABLE_FRAME_ID);
+		String today = LocalDate.now().toString();
+
+		mockMvc.perform(get("/v1/contributions").param("from", today).param("to", today)
+						.header(HttpHeaders.AUTHORIZATION, bearerToken(Role.ADMIN)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalElements").value(1))
+				.andExpect(jsonPath("$.content[0].contribution.amount").value(5000.0))
+				.andExpect(jsonPath("$.content[0].contribution.paymentMethod").value("CASH"))
+				.andExpect(jsonPath("$.content[0].applicantName").value("Pérez, Juana"))
+				.andExpect(jsonPath("$.content[0].frameSealCode").value("A-1001"));
+
+		mockMvc.perform(get("/v1/contributions").param("to", LocalDate.now().minusDays(1).toString())
+						.header(HttpHeaders.AUTHORIZATION, bearerToken(Role.ADMIN)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalElements").value(0));
+	}
+
+	@Test
+	void GetAssignment_ShowsExemption() throws Exception {
+		String response = mockMvc.perform(post("/v1/applicants/" + APPLICANT_ID + "/assignments")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(bodyWithContribution("{\"exempt\": true, \"exemptionReason\": \"Sin ingresos\"}"))
+						.header(HttpHeaders.AUTHORIZATION, bearerToken()))
+				.andExpect(status().isCreated())
+				.andReturn().getResponse().getContentAsString();
+		Number assignmentId = JsonPath.read(response, "$.assignment.id");
+
+		mockMvc.perform(get("/v1/assignments/" + assignmentId)
+						.header(HttpHeaders.AUTHORIZATION, bearerToken()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.contribution.exempt").value(true))
+				.andExpect(jsonPath("$.contribution.exemptionReason").value("Sin ingresos"))
+				.andExpect(jsonPath("$.contribution.amount").isEmpty());
+	}
+
+	@Test
+	void ListContributions_WhenOperator() throws Exception {
+		mockMvc.perform(get("/v1/contributions").header(HttpHeaders.AUTHORIZATION, bearerToken()))
+				.andExpect(status().isForbidden());
 	}
 }

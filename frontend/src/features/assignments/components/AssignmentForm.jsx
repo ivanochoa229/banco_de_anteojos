@@ -3,6 +3,8 @@ import { Alert } from '../../../components/Alert'
 import { Button } from '../../../components/Button'
 import { Select } from '../../../components/Select'
 import { FramePicker } from '../../frames/components/FramePicker'
+import { contributionErrors, contributionPayload, EMPTY_CONTRIBUTION } from '../contribution'
+import { ContributionFields } from './ContributionFields'
 
 // fetchAvailableFrames({ q, page, size }): la página de marcos que se pueden asignar.
 // initialFrame: el que el beneficiario reservó en el probador, ya elegido (no figura entre los
@@ -15,8 +17,14 @@ export function AssignmentForm({
   onSubmit,
   isPending,
   submitError,
+  submitLabel = 'Asignar marco',
 }) {
-  const [values, setValues] = useState({ prescriptionId: '', notes: '' })
+  const [values, setValues] = useState({
+    // La receta más nueva, que es la que casi siempre se manda.
+    prescriptionId: String(prescriptionOptions[0]?.value ?? ''),
+    notes: '',
+  })
+  const [contribution, setContribution] = useState(EMPTY_CONTRIBUTION)
   const [selectedFrames, setSelectedFrames] = useState(initialFrame ? [initialFrame] : [])
   const [fieldErrors, setFieldErrors] = useState({})
 
@@ -30,6 +38,7 @@ export function AssignmentForm({
     const errors = {
       prescriptionId: values.prescriptionId ? null : 'Elegí la receta que se manda a la óptica',
       frameId: selectedFrames.length > 0 ? null : 'Elegí el marco a asignar',
+      ...contributionErrors(contribution),
     }
     setFieldErrors(errors)
     if (Object.values(errors).some(Boolean)) return
@@ -38,6 +47,7 @@ export function AssignmentForm({
       prescriptionId: Number(values.prescriptionId),
       frameId: selectedFrames[0].id,
       notes: values.notes.trim() || null,
+      contribution: contributionPayload(contribution),
     })
   }
 
@@ -81,10 +91,12 @@ export function AssignmentForm({
         />
       </div>
 
+      <ContributionFields values={contribution} onChange={setContribution} errors={fieldErrors} />
+
       {submitError && <Alert>{submitError}</Alert>}
 
       <Button type="submit" disabled={isPending}>
-        {isPending ? 'Asignando…' : 'Asignar marco'}
+        {isPending ? 'Guardando…' : submitLabel}
       </Button>
     </form>
   )
