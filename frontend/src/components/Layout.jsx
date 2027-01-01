@@ -40,10 +40,20 @@ const ADMIN_NAV_LINKS = [
   { to: '/admin/bonos', label: 'Bonos Contribución', matchPrefix: ['/admin/bonos'] },
 ]
 
+const SIDEBAR_HIDDEN_KEY = 'sidebar_hidden'
+
 export function Layout({ children }) {
   const { role } = useAuth()
   const location = useLocation()
   const [isNavOpen, setIsNavOpen] = useState(false)
+  const [isSidebarHidden, setIsSidebarHidden] = useState(
+    () => localStorage.getItem(SIDEBAR_HIDDEN_KEY) === 'true',
+  )
+
+  function toggleSidebar() {
+    localStorage.setItem(SIDEBAR_HIDDEN_KEY, String(!isSidebarHidden))
+    setIsSidebarHidden(!isSidebarHidden)
+  }
 
   const isApplicant = role === 'APPLICANT'
   const isOperator = role === 'OPERATOR'
@@ -84,14 +94,28 @@ export function Layout({ children }) {
       <header className="sticky top-0 z-40 h-19 border-b border-slate-200 bg-white/95 backdrop-blur-md">
         <div className="flex h-full items-center justify-between px-4 sm:px-6">
           {/* Lado izquierdo: Logos oficiales */}
-          <Link
-            to={isApplicant ? '/solicitante' : isOperator ? '/operador' : '/admin'}
-            className="flex items-center gap-3 sm:gap-4 transition hover:opacity-95"
-          >
-            <HacerFuturoLogo className="h-10 sm:h-11 w-auto" />
-            <div className="h-7 w-[1.5px] bg-slate-200" />
-            <BancoAnteojosLogo className="h-12 sm:h-13 w-auto" />
-          </Link>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={toggleSidebar}
+              aria-label={isSidebarHidden ? 'Mostrar menú' : 'Ocultar menú'}
+              title={isSidebarHidden ? 'Mostrar menú' : 'Ocultar menú'}
+              aria-expanded={!isSidebarHidden}
+              className="hidden rounded-xl border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-100 lg:block"
+            >
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
+                <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            </button>
+            <Link
+              to={isApplicant ? '/solicitante' : isOperator ? '/operador' : '/admin'}
+              className="flex items-center gap-3 sm:gap-4 transition hover:opacity-95"
+            >
+              <HacerFuturoLogo className="h-10 sm:h-11 w-auto" />
+              <div className="h-7 w-[1.5px] bg-slate-200" />
+              <BancoAnteojosLogo className="h-12 sm:h-13 w-auto" />
+            </Link>
+          </div>
 
           {/* Lado derecho: logout */}
           <div className="flex items-center gap-3">
@@ -126,7 +150,11 @@ export function Layout({ children }) {
 
       <div className="flex flex-1">
         {/* Barra lateral: queda fija debajo de la cabecera (h-19) */}
-        <aside className="sticky top-19 hidden h-[calc(100dvh-(var(--spacing)*19))] w-60 shrink-0 overflow-y-auto border-r border-slate-200 bg-white lg:block">
+        <aside
+          className={`sticky top-19 hidden h-[calc(100dvh-(var(--spacing)*19))] w-60 shrink-0 overflow-y-auto border-r border-slate-200 bg-white ${
+            isSidebarHidden ? '' : 'lg:block'
+          }`}
+        >
           <nav className="flex flex-col gap-1 p-3">{navItems}</nav>
         </aside>
 
