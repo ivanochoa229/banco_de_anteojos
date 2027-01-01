@@ -103,6 +103,15 @@ public class Frame {
 		return previousKeys;
 	}
 
+	/** Cambia solo la recortada y devuelve la key que reemplazó. La original queda como está. */
+	public String replaceImage(String key, String contentType, String originalName) {
+		String previousKey = this.imageKey;
+		this.imageKey = key;
+		this.imageContentType = contentType;
+		this.imageOriginalName = originalName;
+		return previousKey;
+	}
+
 	public boolean hasImage() {
 		return imageKey != null;
 	}

@@ -412,6 +412,30 @@ class FrameServiceHandlerTest {
 	}
 
 	@Test
+	void UploadFrameImage_OnlyCutOut() {
+		Frame frame = frame("A-1001");
+		frame.attachImage("frames/1/vieja.png", "image/png", "vieja.png", "frames/1/source/foto.jpg", "image/jpeg",
+				"foto.jpg");
+		mockFind(frame);
+
+		FrameResponseDto response = frameServiceHandler.uploadFrameImage(1L, imageRequest("image/png"), null);
+
+		assertThat(response.sourcePhotoName()).isEqualTo("foto.jpg");
+		assertThat(frame.getSourcePhotoKey()).isEqualTo("frames/1/source/foto.jpg");
+		verify(r2StorageClient).delete("frames/1/vieja.png");
+		verify(r2StorageClient, never()).delete("frames/1/source/foto.jpg");
+	}
+
+	@Test
+	void UploadFrameImage_OnlyCutOutWhenFrameHasNone() {
+		when(frameRepository.findById(1L)).thenReturn(Optional.of(frame("A-1001")));
+
+		assertThatThrownBy(() -> frameServiceHandler.uploadFrameImage(1L, imageRequest("image/png"), null))
+				.isInstanceOf(InvalidFrameImageException.class);
+		verify(r2StorageClient, never()).upload(any(), any(), any());
+	}
+
+	@Test
 	void UploadFrameImage_WhenFileIsJpeg() {
 		when(frameRepository.findById(1L)).thenReturn(Optional.of(frame("A-1001")));
 

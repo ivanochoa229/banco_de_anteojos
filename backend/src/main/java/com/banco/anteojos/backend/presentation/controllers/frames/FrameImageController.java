@@ -30,9 +30,9 @@ public class FrameImageController {
 	@PutMapping
 	public FrameResponseDto upload(@PathVariable Long frameId,
 			@RequestParam(name = "file", required = false) MultipartFile file,
-			@RequestParam("originalFile") MultipartFile originalFile) {
+			@RequestParam(name = "originalFile", required = false) MultipartFile originalFile) {
 		return frameOrchestrator.uploadFrameImage(frameId, file == null ? null : toUploadRequest(file),
-				toUploadRequest(originalFile));
+				originalFile == null ? null : toUploadRequest(originalFile));
 	}
 
 	/** Devuelve la presigned URL, no el binario: el backend no proxea archivos de R2. */

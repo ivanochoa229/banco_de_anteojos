@@ -32,7 +32,8 @@ public interface FrameService {
 	/**
 	 * Foto del marco. {@code image} es la recortada para el probador virtual (RF-18) y es opcional:
 	 * con null se guarda solo la original. Subir otra reemplaza la anterior, recorte incluido: si no
-	 * viene uno nuevo, el marco sale del probador.
+	 * viene uno nuevo, el marco sale del probador. Con {@code sourcePhoto} en null solo se corrige el
+	 * recorte de un marco que ya lo tiene.
 	 */
 	FrameResponseDto uploadFrameImage(Long frameId, FrameImageUploadRequestDto image,
 			FrameImageUploadRequestDto sourcePhoto);

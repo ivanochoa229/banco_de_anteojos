@@ -23,7 +23,8 @@ function validateFile(file) {
  *
  * El recorte automático no siempre perfora bien el hueco del cristal (marcos oscuros, sombra
  * del propio vidrio): antes de subir se muestra un editor con pincel de borrado para que el
- * operador termine de limpiarlo a mano.
+ * operador termine de limpiarlo a mano. "Editar recorte" vuelve a abrir en el mismo editor la
+ * recortada ya guardada; al confirmar se reemplaza solo esa, la original no cambia.
  */
 export function FrameImageCell({ frame }) {
   const queryClient = useQueryClient()
@@ -33,6 +34,7 @@ export function FrameImageCell({ frame }) {
   // { original, cutOut } mientras el operador retoca el recorte.
   const [editing, setEditing] = useState(null)
   const { isProcessing, process: removeBackground } = useBackgroundRemoval()
+  const [isOpening, setIsOpening] = useState(false)
 
   const uploadMutation = useMutation({
     mutationFn: ({ processed, original }) => framesApi.uploadImage(frame.id, processed, original),
@@ -66,6 +68,23 @@ export function FrameImageCell({ frame }) {
     }
   }
 
+  async function handleEditCutOut() {
+    setValidationError(null)
+    uploadMutation.reset()
+    setIsOpening(true)
+    try {
+      const { url } = await framesApi.getImage(frame.id)
+      // El editor lee los píxeles: la imagen se baja entera en vez de apuntar un <img> a la URL.
+      const response = await fetch(url)
+      if (!response.ok) throw new Error()
+      setEditing({ cutOut: await response.blob() })
+    } catch {
+      setValidationError('No se pudo abrir el recorte. Probá de nuevo.')
+    } finally {
+      setIsOpening(false)
+    }
+  }
+
   function handleEditorConfirm(blob) {
     setEditing(null)
     uploadMutation.mutate({
@@ -74,7 +93,7 @@ export function FrameImageCell({ frame }) {
     })
   }
 
-  const isBusy = isProcessing || uploadMutation.isPending
+  const isBusy = isProcessing || isOpening || uploadMutation.isPending
   const error = validationError ?? uploadMutation.error?.message
 
   return (
@@ -86,6 +105,17 @@ export function FrameImageCell({ frame }) {
       )}
 
       {frame.sourcePhotoName && <OriginalPhotoLink frameId={frame.id} />}
+
+      {frame.imageOriginalName && (
+        <button
+          type="button"
+          onClick={handleEditCutOut}
+          disabled={isBusy}
+          className="mt-1 block text-sm font-medium text-sky-700 hover:underline disabled:text-slate-400 disabled:no-underline"
+        >
+          {isOpening ? 'Abriendo…' : 'Editar recorte'}
+        </button>
+      )}
 
       {/* capture="environment" hace que el celular ofrezca cámara o galería; en desktop es
           un input de archivo común. */}

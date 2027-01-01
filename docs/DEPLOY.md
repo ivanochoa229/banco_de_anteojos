@@ -274,3 +274,5 @@ sudo ufw status
 - Backup diario de Postgres cifrado → bucket R2 separado (script + cron, por hacer).
 - Dominio definitivo.
 - Bucket R2 de producción con token restringido y CORS con el dominio del frontend.
+  El CORS tiene que permitir `GET` desde ese origen (y desde `http://localhost:5173` en el bucket de
+  desarrollo): sin eso no funciona "Editar recorte", que baja la foto del marco desde el navegador.
