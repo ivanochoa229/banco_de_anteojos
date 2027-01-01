@@ -16,22 +16,25 @@ function validateFile(file) {
 }
 
 /**
- * Se guardan dos archivos: la foto tal como se subió y la recortada. La recortada es lo que el probador virtual superpone sobre la cara (RF-18), así que
- * necesita el fondo transparente. El recorte corre en el navegador (useBackgroundRemoval) antes
- * de subir: acepta JPG, PNG o WEBP (foto de cámara o archivo) y la procesada sale siempre como
- * PNG con canal alfa. Si el recorte falla no se sube nada — el marco queda sin foto, no bloquea la carga.
+ * La foto original se guarda siempre. La recortada, que es lo que el probador virtual superpone
+ * sobre la cara (RF-18), es opcional: la decide el operador con la casilla antes de subir. Si la
+ * pide, el recorte corre en el navegador (useBackgroundRemoval) y sale como PNG con canal alfa; si
+ * falla no se sube nada, y puede destildar la casilla para guardar solo la foto.
  *
  * El recorte automático no siempre perfora bien el hueco del cristal (marcos oscuros, sombra
  * del propio vidrio): antes de subir se muestra un editor con pincel de borrado para que el
- * operador termine de limpiarlo a mano.
+ * operador termine de limpiarlo a mano. "Editar recorte" vuelve a abrir en el mismo editor la
+ * recortada ya guardada; al confirmar se reemplaza solo esa, la original no cambia.
  */
 export function FrameImageCell({ frame }) {
   const queryClient = useQueryClient()
   const inputRef = useRef(null)
   const [validationError, setValidationError] = useState(null)
+  const [forTryOn, setForTryOn] = useState(true)
   // { original, cutOut } mientras el operador retoca el recorte.
   const [editing, setEditing] = useState(null)
   const { isProcessing, process: removeBackground } = useBackgroundRemoval()
+  const [isOpening, setIsOpening] = useState(false)
 
   const uploadMutation = useMutation({
     mutationFn: ({ processed, original }) => framesApi.uploadImage(frame.id, processed, original),
@@ -52,11 +55,33 @@ export function FrameImageCell({ frame }) {
     setValidationError(error)
     if (error) return
 
+    if (!forTryOn) {
+      uploadMutation.mutate({ original: file })
+      return
+    }
+
     try {
       const cutOut = await removeBackground(file)
       setEditing({ original: file, cutOut })
     } catch (removalError) {
       setValidationError(removalError.message)
+    }
+  }
+
+  async function handleEditCutOut() {
+    setValidationError(null)
+    uploadMutation.reset()
+    setIsOpening(true)
+    try {
+      const { url } = await framesApi.getImage(frame.id)
+      // El editor lee los píxeles: la imagen se baja entera en vez de apuntar un <img> a la URL.
+      const response = await fetch(url)
+      if (!response.ok) throw new Error()
+      setEditing({ cutOut: await response.blob() })
+    } catch {
+      setValidationError('No se pudo abrir el recorte. Probá de nuevo.')
+    } finally {
+      setIsOpening(false)
     }
   }
 
@@ -68,14 +93,29 @@ export function FrameImageCell({ frame }) {
     })
   }
 
-  const isBusy = isProcessing || uploadMutation.isPending
+  const isBusy = isProcessing || isOpening || uploadMutation.isPending
   const error = validationError ?? uploadMutation.error?.message
 
   return (
     <div>
-      {!frame.imageOriginalName && <span className="text-slate-400">Sin foto</span>}
+      {!frame.imageOriginalName && (
+        <span className="text-slate-400">
+          {frame.sourcePhotoName ? 'No está en el probador' : 'Sin foto'}
+        </span>
+      )}
 
       {frame.sourcePhotoName && <OriginalPhotoLink frameId={frame.id} />}
+
+      {frame.imageOriginalName && (
+        <button
+          type="button"
+          onClick={handleEditCutOut}
+          disabled={isBusy}
+          className="mt-1 block text-sm font-medium text-sky-700 hover:underline disabled:text-slate-400 disabled:no-underline"
+        >
+          {isOpening ? 'Abriendo…' : 'Editar recorte'}
+        </button>
+      )}
 
       {/* capture="environment" hace que el celular ofrezca cámara o galería; en desktop es
           un input de archivo común. */}
@@ -97,10 +137,25 @@ export function FrameImageCell({ frame }) {
           ? 'Recortando fondo…'
           : uploadMutation.isPending
             ? 'Subiendo…'
-            : frame.imageOriginalName
+            : frame.imageOriginalName || frame.sourcePhotoName
               ? 'Reemplazar'
               : 'Subir'}
       </button>
+
+      <label className="mt-1 flex items-center gap-2 text-sm text-slate-600">
+        <input
+          type="checkbox"
+          checked={forTryOn}
+          onChange={(event) => setForTryOn(event.target.checked)}
+          disabled={isBusy}
+        />
+        Usar en el probador
+      </label>
+      {!forTryOn && frame.imageOriginalName && (
+        <p className="mt-1 text-sm text-amber-700">
+          Al reemplazar la foto, el marco se quita del probador.
+        </p>
+      )}
 
       {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
 

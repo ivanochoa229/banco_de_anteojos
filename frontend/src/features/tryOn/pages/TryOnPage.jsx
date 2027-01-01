@@ -207,10 +207,10 @@ export function TryOnPage() {
           <div className="space-y-6">
             <section>
               <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-                Marcos con foto
+                Marcos para probar
               </h3>
               <div className="mt-3">
-                {/* Solo los disponibles y con foto: sin foto no hay nada que superponer. */}
+                {/* Solo los disponibles con foto recortada: sin ella no hay nada que superponer. */}
                 <FramePicker
                   id="tryOnFrame"
                   queryKey={['frames', 'AVAILABLE', 'withImage']}
@@ -219,7 +219,7 @@ export function TryOnPage() {
                   }
                   selected={selectedFrames}
                   onChange={setSelectedFrames}
-                  emptyMessage="Ningún marco disponible tiene foto cargada todavía. Se suben desde el inventario."
+                  emptyMessage="Ningún marco disponible tiene foto para el probador todavía. Se suben desde el inventario."
                 />
               </div>
               {isApplicant && (

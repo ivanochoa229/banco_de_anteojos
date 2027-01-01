@@ -88,7 +88,8 @@ public class Frame {
 
 	/**
 	 * Adjunta la foto del marco (recortada y original) y devuelve las keys que reemplazó, para que
-	 * quien llama pueda borrar esos objetos en R2.
+	 * quien llama pueda borrar esos objetos en R2. Los datos de la recortada van en null cuando el
+	 * marco no se carga para el probador.
 	 */
 	public List<String> attachImage(String key, String contentType, String originalName, String sourceKey,
 			String sourceContentType, String sourceName) {
@@ -100,6 +101,15 @@ public class Frame {
 		this.sourcePhotoContentType = sourceContentType;
 		this.sourcePhotoName = sourceName;
 		return previousKeys;
+	}
+
+	/** Cambia solo la recortada y devuelve la key que reemplazó. La original queda como está. */
+	public String replaceImage(String key, String contentType, String originalName) {
+		String previousKey = this.imageKey;
+		this.imageKey = key;
+		this.imageContentType = contentType;
+		this.imageOriginalName = originalName;
+		return previousKey;
 	}
 
 	public boolean hasImage() {

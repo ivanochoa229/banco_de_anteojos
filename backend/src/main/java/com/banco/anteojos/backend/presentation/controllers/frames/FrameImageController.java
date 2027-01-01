@@ -18,7 +18,7 @@ import com.banco.anteojos.backend.orchestrator.frames.FrameUseCaseOrchestrator;
 
 import lombok.RequiredArgsConstructor;
 
-// Sub-recurso singleton: un marco tiene a lo sumo una foto (recortada, más su original).
+// Sub-recurso singleton: un marco tiene a lo sumo una foto (la original y, opcionalmente, la recortada).
 // PUT y no POST: subir otra la reemplaza.
 @RestController
 @RequestMapping("/v1/frames/{frameId}/image")
@@ -29,9 +29,10 @@ public class FrameImageController {
 
 	@PutMapping
 	public FrameResponseDto upload(@PathVariable Long frameId,
-			@RequestParam("file") MultipartFile file,
-			@RequestParam("originalFile") MultipartFile originalFile) {
-		return frameOrchestrator.uploadFrameImage(frameId, toUploadRequest(file), toUploadRequest(originalFile));
+			@RequestParam(name = "file", required = false) MultipartFile file,
+			@RequestParam(name = "originalFile", required = false) MultipartFile originalFile) {
+		return frameOrchestrator.uploadFrameImage(frameId, file == null ? null : toUploadRequest(file),
+				originalFile == null ? null : toUploadRequest(originalFile));
 	}
 
 	/** Devuelve la presigned URL, no el binario: el backend no proxea archivos de R2. */
