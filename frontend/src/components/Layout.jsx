@@ -13,15 +13,12 @@ const APPLICANT_NAV_LINKS = [
   { to: '/solicitante/mi-perfil', label: 'Mi Perfil', matchPrefix: ['/solicitante/mi-perfil'] },
 ]
 
-const OPERATOR_NAV_ROW_1 = [
+const OPERATOR_NAV_LINKS = [
   { to: '/operador', label: 'Inicio', end: true, matchPrefix: ['/operador'] },
   { to: '/operador/solicitantes', label: 'Solicitantes', matchPrefix: ['/operador/solicitantes', '/applicants'] },
   { to: '/operador/donantes', label: 'Donantes', matchPrefix: ['/operador/donantes', '/donors'] },
   { to: '/operador/marcos', label: 'Inventario de Marcos', matchPrefix: ['/operador/marcos', '/frames'] },
   { to: '/operador/asignaciones', label: 'Asignaciones', matchPrefix: ['/operador/asignaciones', '/assignments'] },
-]
-
-const OPERATOR_NAV_ROW_2 = [
   { to: '/operador/turnos', label: 'Agenda de Turnos', matchPrefix: ['/operador/turnos', '/operador/dias-de-atencion', '/appointments'] },
   { to: '/operador/envios', label: 'Envíos (Vía Cargo)', matchPrefix: ['/operador/envios', '/shipments'] },
   { to: '/operador/probador', label: 'Probador Virtual', matchPrefix: ['/operador/probador', '/try-on'] },
@@ -29,15 +26,12 @@ const OPERATOR_NAV_ROW_2 = [
   { to: '/operador/indicadores', label: 'Indicadores', matchPrefix: ['/operador/indicadores', '/indicators'] },
 ]
 
-const ADMIN_NAV_ROW_1 = [
+const ADMIN_NAV_LINKS = [
   { to: '/admin', label: 'Inicio', end: true, matchPrefix: ['/admin'] },
   { to: '/admin/solicitantes', label: 'Solicitantes', matchPrefix: ['/admin/solicitantes', '/applicants'] },
   { to: '/admin/donantes', label: 'Donantes', matchPrefix: ['/admin/donantes', '/donors'] },
   { to: '/admin/marcos', label: 'Inventario de Marcos', matchPrefix: ['/admin/marcos', '/frames'] },
   { to: '/admin/asignaciones', label: 'Asignaciones', matchPrefix: ['/admin/asignaciones', '/assignments'] },
-]
-
-const ADMIN_NAV_ROW_2 = [
   { to: '/admin/turnos', label: 'Agenda de Turnos', matchPrefix: ['/admin/turnos', '/admin/dias-de-atencion', '/appointments'] },
   { to: '/admin/envios', label: 'Envíos (Vía Cargo)', matchPrefix: ['/admin/envios', '/shipments'] },
   { to: '/admin/catalogo', label: 'Catálogo de Sol', matchPrefix: ['/admin/catalogo', '/catalog'] },
@@ -63,21 +57,32 @@ export function Layout({ children }) {
       matchPrefix && !end && matchPrefix.some((prefix) => pathname.startsWith(prefix))
     const isActive = end ? isExact : isExact || isPrefixMatch
 
-    return `flex items-center justify-center rounded-xl px-3 py-2.5 text-sm font-bold transition-all text-center ${
+    return `flex items-center rounded-xl px-3 py-2.5 text-sm font-bold transition-all ${
       isActive
         ? 'bg-orange-600 text-white shadow-sm'
-        : 'bg-white border border-slate-200/90 text-slate-700 hover:border-orange-300 hover:bg-orange-50/60 hover:text-orange-700 shadow-2xs'
+        : 'text-slate-700 hover:bg-orange-50 hover:text-orange-700'
     }`
   }
 
-  const row1 = isAdmin ? ADMIN_NAV_ROW_1 : OPERATOR_NAV_ROW_1
-  const row2 = isAdmin ? ADMIN_NAV_ROW_2 : OPERATOR_NAV_ROW_2
+  const navLinks = isApplicant ? APPLICANT_NAV_LINKS : isAdmin ? ADMIN_NAV_LINKS : OPERATOR_NAV_LINKS
+
+  const navItems = navLinks.map((item) => (
+    <NavLink
+      key={item.to}
+      to={item.to}
+      end={item.end}
+      className={() => getNavLinkClass(item)}
+      onClick={() => setIsNavOpen(false)}
+    >
+      {item.label}
+    </NavLink>
+  ))
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50/80 text-slate-800">
       {/* Cabecera Principal */}
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+      <header className="sticky top-0 z-40 h-19 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+        <div className="flex h-full items-center justify-between px-4 sm:px-6">
           {/* Lado izquierdo: Logos oficiales */}
           <Link
             to={isApplicant ? '/solicitante' : isOperator ? '/operador' : '/admin'}
@@ -98,7 +103,7 @@ export function Layout({ children }) {
               onClick={() => setIsNavOpen((open) => !open)}
               aria-label="Abrir menú"
               aria-expanded={isNavOpen}
-              className="rounded-xl border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-100 sm:hidden"
+              className="rounded-xl border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-100 lg:hidden"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
                 {isNavOpen ? (
@@ -111,107 +116,54 @@ export function Layout({ children }) {
           </div>
         </div>
 
-        {/* Barra de Navegación */}
-        <div className="hidden border-t border-slate-200/70 bg-slate-50/70 px-4 py-3 sm:block sm:px-6">
-          <div className="mx-auto max-w-7xl">
-            {isApplicant ? (
-              // Barra para Solicitante (6 botones grandes bien alineados)
-              <nav className="grid grid-cols-6 gap-3">
-                {APPLICANT_NAV_LINKS.map((item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.end}
-                    className={() => getNavLinkClass(item)}
-                  >
-                    {item.label}
-                  </NavLink>
-                ))}
-              </nav>
-            ) : (
-              // Barra para Staff en 2 filas alineadas en un grid perfecto de 5 columnas
-              <div className="space-y-2.5">
-                <nav className="grid grid-cols-5 gap-3">
-                  {row1.map((item) => (
-                    <NavLink
-                      key={item.to}
-                      to={item.to}
-                      end={item.end}
-                      className={() => getNavLinkClass(item)}
-                    >
-                      {item.label}
-                    </NavLink>
-                  ))}
-                </nav>
-
-                {/* El administrador tiene un ítem más (bonos). */}
-                <nav className={`grid gap-3 ${row2.length === 6 ? 'grid-cols-6' : 'grid-cols-5'}`}>
-                  {row2.map((item) => (
-                    <NavLink
-                      key={item.to}
-                      to={item.to}
-                      end={item.end}
-                      className={() => getNavLinkClass(item)}
-                    >
-                      {item.label}
-                    </NavLink>
-                  ))}
-                </nav>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Menú desplegable Móvil */}
+        {/* Menú desplegable en pantallas chicas */}
         {isNavOpen && (
-          <nav className="border-t border-slate-200 bg-white px-4 py-4 sm:hidden">
-            <div className="flex flex-col gap-1.5">
-              {(isApplicant ? APPLICANT_NAV_LINKS : [...row1, ...row2]).map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={() => getNavLinkClass(item)}
-                  onClick={() => setIsNavOpen(false)}
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-            </div>
+          <nav className="absolute inset-x-0 top-full flex max-h-[calc(100dvh-100%)] flex-col gap-1.5 overflow-y-auto border-y border-slate-200 bg-white px-4 py-4 shadow-lg lg:hidden">
+            {navItems}
           </nav>
         )}
       </header>
 
-      {/* Contenido principal */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">{children}</main>
+      <div className="flex flex-1">
+        {/* Barra lateral: queda fija debajo de la cabecera (h-19) */}
+        <aside className="sticky top-19 hidden h-[calc(100dvh-(var(--spacing)*19))] w-60 shrink-0 overflow-y-auto border-r border-slate-200 bg-white lg:block">
+          <nav className="flex flex-col gap-1 p-3">{navItems}</nav>
+        </aside>
 
-      {/* Footer oficial de la Fundación Hacer Futuro */}
-      <footer className="mt-auto border-t border-slate-200 bg-white py-6 text-xs text-slate-500">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
-          <div className="flex items-center gap-3">
-            <HacerFuturoLogo className="h-8 w-8" showText={false} />
-            <div className="flex flex-col">
-              <span className="font-bold text-slate-800">
-                Banco de Anteojos · Fundación Hacer Futuro
-              </span>
-              <span>Disminuyendo la inequidad social a través de la salud visual y el cuidado ambiental</span>
+        {/* min-w-0 deja que las tablas anchas hagan scroll sin empujar la barra lateral */}
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* Contenido principal */}
+          <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">{children}</main>
+
+          {/* Footer oficial de la Fundación Hacer Futuro */}
+          <footer className="mt-auto border-t border-slate-200 bg-white py-6 text-xs text-slate-500">
+            <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
+              <div className="flex items-center gap-3">
+                <HacerFuturoLogo className="h-8 w-8" showText={false} />
+                <div className="flex flex-col">
+                  <span className="font-bold text-slate-800">
+                    Banco de Anteojos · Fundación Hacer Futuro
+                  </span>
+                  <span>Disminuyendo la inequidad social a través de la salud visual y el cuidado ambiental</span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-5 font-medium">
+                <span>Chacabuco 27, 1° Piso, Tucumán</span>
+                <span>WhatsApp: 381-398-2020</span>
+                <a
+                  href="https://www.instagram.com/fundacionhacerfuturo"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-bold text-orange-600 hover:text-orange-700 hover:underline"
+                >
+                  <span>Instagram: @fundacionhacerfuturo</span>
+                </a>
+              </div>
             </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-5 font-medium">
-            <span>Chacabuco 27, 1° Piso, Tucumán</span>
-            <span>WhatsApp: 381-398-2020</span>
-            <a
-              href="https://www.instagram.com/fundacionhacerfuturo"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-bold text-orange-600 hover:text-orange-700 hover:underline"
-            >
-              <span>Instagram: @fundacionhacerfuturo</span>
-            </a>
-          </div>
+          </footer>
         </div>
-      </footer>
+      </div>
     </div>
   )
 }
