@@ -376,13 +376,19 @@ class FrameServiceHandlerTest {
 		return new FrameImageUploadRequestDto(new byte[] { 1, 2, 3 }, contentType, "marco.png");
 	}
 
+	private FrameImageUploadRequestDto sourceRequest() {
+		return new FrameImageUploadRequestDto(new byte[] { 4, 5, 6 }, "image/jpeg", "foto.jpg");
+	}
+
 	@Test
 	void UploadFrameImage_Successful() {
 		mockFind(frame("A-1001"));
 
-		FrameResponseDto response = frameServiceHandler.uploadFrameImage(1L, imageRequest("image/png"));
+		FrameResponseDto response = frameServiceHandler.uploadFrameImage(1L, imageRequest("image/png"), sourceRequest());
 
 		assertThat(response.imageOriginalName()).isEqualTo("marco.png");
+		assertThat(response.sourcePhotoName()).isEqualTo("foto.jpg");
+		verify(r2StorageClient).upload(startsWith("frames/1/source/"), any(), eq("image/jpeg"));
 		// La key va prefijada por marco para poder mover el prefijo de bucket más adelante.
 		verify(r2StorageClient).upload(startsWith("frames/1/"), any(), eq("image/png"));
 	}
@@ -392,7 +398,7 @@ class FrameServiceHandlerTest {
 		when(frameRepository.findById(1L)).thenReturn(Optional.of(frame("A-1001")));
 
 		// Sin canal alfa el marco taparía media cara: se rechaza antes de subirlo a R2.
-		assertThatThrownBy(() -> frameServiceHandler.uploadFrameImage(1L, imageRequest("image/jpeg")))
+		assertThatThrownBy(() -> frameServiceHandler.uploadFrameImage(1L, imageRequest("image/jpeg"), sourceRequest()))
 				.isInstanceOf(InvalidFrameImageException.class)
 				.hasMessageContaining("PNG o WEBP");
 		verify(r2StorageClient, never()).upload(any(), any(), any());
@@ -403,7 +409,7 @@ class FrameServiceHandlerTest {
 		when(frameRepository.findById(1L)).thenReturn(Optional.of(frame("A-1001")));
 
 		assertThatThrownBy(() -> frameServiceHandler.uploadFrameImage(1L,
-				new FrameImageUploadRequestDto(new byte[0], "image/png", "marco.png")))
+				new FrameImageUploadRequestDto(new byte[0], "image/png", "marco.png"), sourceRequest()))
 				.isInstanceOf(InvalidFrameImageException.class)
 				.hasMessageContaining("vacío");
 		verify(r2StorageClient, never()).upload(any(), any(), any());
@@ -412,30 +418,34 @@ class FrameServiceHandlerTest {
 	@Test
 	void UploadFrameImage_ReplacesPreviousImage() {
 		Frame frame = frame("A-1001");
-		frame.attachImage("frames/1/vieja.png", "image/png", "vieja.png");
+		frame.attachImage("frames/1/vieja.png", "image/png", "vieja.png", "frames/1/source/vieja.jpg", "image/jpeg",
+				"vieja.jpg");
 		mockFind(frame);
 
-		frameServiceHandler.uploadFrameImage(1L, imageRequest("image/png"));
+		frameServiceHandler.uploadFrameImage(1L, imageRequest("image/png"), sourceRequest());
 
 		verify(r2StorageClient).delete("frames/1/vieja.png");
+		verify(r2StorageClient).delete("frames/1/source/vieja.jpg");
 	}
 
 	@Test
 	void UploadFrameImage_WhenDeletingPreviousImageFails() {
 		Frame frame = frame("A-1001");
-		frame.attachImage("frames/1/vieja.png", "image/png", "vieja.png");
+		frame.attachImage("frames/1/vieja.png", "image/png", "vieja.png", "frames/1/source/vieja.jpg", "image/jpeg",
+				"vieja.jpg");
 		mockFind(frame);
 		doThrow(new RuntimeException("R2 caído")).when(r2StorageClient).delete(any());
 
 		// Borrar la foto vieja no es crítico: queda huérfana en R2 pero el marco ya apunta a la nueva.
-		assertThat(frameServiceHandler.uploadFrameImage(1L, imageRequest("image/png"))
+		assertThat(frameServiceHandler.uploadFrameImage(1L, imageRequest("image/png"), sourceRequest())
 				.imageOriginalName()).isEqualTo("marco.png");
 	}
 
 	@Test
 	void GetFrameImage_Successful() {
 		Frame frame = frame("A-1001");
-		frame.attachImage("frames/1/foto.png", "image/png", "foto.png");
+		frame.attachImage("frames/1/foto.png", "image/png", "foto.png", "frames/1/source/foto.jpg", "image/jpeg",
+				"foto.jpg");
 		when(frameRepository.findById(1L)).thenReturn(Optional.of(frame));
 		LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(15);
 		when(r2StorageClient.presignedGetUrl("frames/1/foto.png"))
@@ -454,6 +464,41 @@ class FrameServiceHandlerTest {
 
 		assertThatThrownBy(() -> frameServiceHandler.getFrameImage(1L))
 				.isInstanceOf(FrameImageNotFoundException.class);
+	}
+
+	@Test
+	void UploadFrameImage_WhenSourcePhotoIsNotAnImage() {
+		when(frameRepository.findById(1L)).thenReturn(Optional.of(frame("A-1001")));
+
+		assertThatThrownBy(() -> frameServiceHandler.uploadFrameImage(1L, imageRequest("image/png"),
+				new FrameImageUploadRequestDto(new byte[] { 1 }, "application/pdf", "foto.pdf")))
+				.isInstanceOf(InvalidFrameImageException.class)
+				.hasMessageContaining("original");
+		verify(r2StorageClient, never()).upload(any(), any(), any());
+	}
+
+	@Test
+	void GetFrameSourcePhoto_Successful() {
+		Frame frame = frame("A-1001");
+		frame.attachImage("frames/1/foto.png", "image/png", "foto.png", "frames/1/source/foto.jpg", "image/jpeg",
+				"foto.jpg");
+		when(frameRepository.findById(1L)).thenReturn(Optional.of(frame));
+		when(r2StorageClient.presignedGetUrl("frames/1/source/foto.jpg"))
+				.thenReturn(new PresignedUrl("https://r2/original", LocalDateTime.now().plusMinutes(15)));
+
+		FrameImageResponseDto response = frameServiceHandler.getFrameSourcePhoto(1L);
+
+		assertThat(response.url()).isEqualTo("https://r2/original");
+		assertThat(response.fileName()).isEqualTo("foto.jpg");
+	}
+
+	@Test
+	void GetFrameSourcePhoto_WhenFrameHasNone() {
+		when(frameRepository.findById(1L)).thenReturn(Optional.of(frame("A-1001")));
+
+		assertThatThrownBy(() -> frameServiceHandler.getFrameSourcePhoto(1L))
+				.isInstanceOf(FrameImageNotFoundException.class)
+				.hasMessageContaining("original");
 	}
 
 	@Test

@@ -48,13 +48,19 @@ public class FrameUseCaseHandler implements FrameUseCaseOrchestrator {
 
 	// La foto es del marco y de nadie más: no hay nada cross-domain que coordinar acá.
 	@Override
-	public FrameResponseDto uploadFrameImage(Long frameId, FrameImageUploadRequestDto request) {
-		return frameService.uploadFrameImage(frameId, request);
+	public FrameResponseDto uploadFrameImage(Long frameId, FrameImageUploadRequestDto image,
+			FrameImageUploadRequestDto sourcePhoto) {
+		return frameService.uploadFrameImage(frameId, image, sourcePhoto);
 	}
 
 	@Override
 	public FrameImageResponseDto getFrameImage(Long frameId) {
 		return frameService.getFrameImage(frameId);
+	}
+
+	@Override
+	public FrameImageResponseDto getFrameSourcePhoto(Long frameId) {
+		return frameService.getFrameSourcePhoto(frameId);
 	}
 
 	@Override

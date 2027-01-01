@@ -1,6 +1,9 @@
 package com.banco.anteojos.backend.business.frames.entities;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 import com.banco.anteojos.backend.business.frames.exception.InvalidFrameTransitionException;
 
@@ -52,6 +55,13 @@ public class Frame {
 
 	private String imageOriginalName;
 
+	/** La misma foto antes del recorte, tal como la subió el operador. */
+	private String sourcePhotoKey;
+
+	private String sourcePhotoContentType;
+
+	private String sourcePhotoName;
+
 	private LocalDateTime receivedAt;
 
 	protected Frame() {
@@ -77,19 +87,27 @@ public class Frame {
 	}
 
 	/**
-	 * Adjunta la foto del marco y devuelve la key de la anterior (null si no había), para que
-	 * quien llama pueda borrar el objeto reemplazado en R2.
+	 * Adjunta la foto del marco (recortada y original) y devuelve las keys que reemplazó, para que
+	 * quien llama pueda borrar esos objetos en R2.
 	 */
-	public String attachImage(String key, String contentType, String originalName) {
-		String previousKey = this.imageKey;
+	public List<String> attachImage(String key, String contentType, String originalName, String sourceKey,
+			String sourceContentType, String sourceName) {
+		List<String> previousKeys = Stream.of(this.imageKey, this.sourcePhotoKey).filter(Objects::nonNull).toList();
 		this.imageKey = key;
 		this.imageContentType = contentType;
 		this.imageOriginalName = originalName;
-		return previousKey;
+		this.sourcePhotoKey = sourceKey;
+		this.sourcePhotoContentType = sourceContentType;
+		this.sourcePhotoName = sourceName;
+		return previousKeys;
 	}
 
 	public boolean hasImage() {
 		return imageKey != null;
+	}
+
+	public boolean hasSourcePhoto() {
+		return sourcePhotoKey != null;
 	}
 
 	/** Corrige atributos cargados a mano (precinto, tipo, material, medidas). No toca el estado. */

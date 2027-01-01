@@ -19,9 +19,12 @@ public interface FrameUseCaseOrchestrator {
 
 	FrameResponseDto discardFrame(Long frameId);
 
-	FrameResponseDto uploadFrameImage(Long frameId, FrameImageUploadRequestDto request);
+	FrameResponseDto uploadFrameImage(Long frameId, FrameImageUploadRequestDto image,
+			FrameImageUploadRequestDto sourcePhoto);
 
 	FrameImageResponseDto getFrameImage(Long frameId);
+
+	FrameImageResponseDto getFrameSourcePhoto(Long frameId);
 
 	PageResponseDto<FrameResponseDto> listFrames(FrameStatus status, String search, boolean withImage,
 			Pageable pageable);

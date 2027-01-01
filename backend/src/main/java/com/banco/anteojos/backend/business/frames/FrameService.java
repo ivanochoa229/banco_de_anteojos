@@ -30,9 +30,12 @@ public interface FrameService {
 	List<FrameResponseDto> getFrames(List<Long> frameIds);
 
 	/** Foto recortada del marco para el probador virtual (RF-18). Subir otra reemplaza la anterior. */
-	FrameResponseDto uploadFrameImage(Long frameId, FrameImageUploadRequestDto request);
+	FrameResponseDto uploadFrameImage(Long frameId, FrameImageUploadRequestDto image,
+			FrameImageUploadRequestDto sourcePhoto);
 
 	FrameImageResponseDto getFrameImage(Long frameId);
+
+	FrameImageResponseDto getFrameSourcePhoto(Long frameId);
 
 	/**
 	 * Con status en null no filtra por estado. {@code search} busca en el precinto (null o en

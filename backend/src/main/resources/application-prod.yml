@@ -30,8 +30,8 @@ spring:
     baseline-on-migrate: false
   servlet:
     multipart:
-      max-file-size: 15MB                # igual que request_body del Caddyfile
-      max-request-size: 15MB
+      max-file-size: 15MB
+      max-request-size: 25MB             # igual que request_body del Caddyfile
 
 # Actuator no está en el pom hoy; esto deja acotada la exposición si se agrega.
 management:

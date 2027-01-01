@@ -81,7 +81,7 @@ class ShipmentServiceHandlerTest {
 
 	private FrameResponseDto frame(Long id, Long donorId) {
 		return new FrameResponseDto(id, donorId, "A-" + id, FrameType.FULL_RIM, FrameMaterial.ACETATE, 52, 18,
-				140, FrameStatus.AVAILABLE, null, LocalDateTime.now());
+				140, FrameStatus.AVAILABLE, null, null, LocalDateTime.now());
 	}
 
 	private void mockSaveEcho() {

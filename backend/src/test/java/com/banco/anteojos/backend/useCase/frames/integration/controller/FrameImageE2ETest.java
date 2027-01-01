@@ -64,10 +64,15 @@ class FrameImageE2ETest {
 		return new MockMultipartFile("file", "marco.png", "image/png", new byte[] { (byte) 0x89, 'P', 'N', 'G' });
 	}
 
+	private MockMultipartFile jpg() {
+		return new MockMultipartFile("originalFile", "foto.jpg", "image/jpeg", new byte[] { (byte) 0xFF, (byte) 0xD8 });
+	}
+
 	@Test
 	void UploadFrameImage_Successful() throws Exception {
 		mockMvc.perform(multipart(HttpMethod.PUT, "/v1/frames/400000/image")
 						.file(png())
+						.file(jpg())
 						.header(HttpHeaders.AUTHORIZATION, bearerToken()))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.id").value(400000))
@@ -79,12 +84,16 @@ class FrameImageE2ETest {
 		assertThat(saved.getImageKey()).startsWith("frames/400000/").endsWith(".png");
 		assertThat(saved.getImageContentType()).isEqualTo("image/png");
 		assertThat(saved.getImageOriginalName()).isEqualTo("marco.png");
+		verify(r2StorageClient).upload(any(), any(), eq("image/jpeg"));
+		assertThat(saved.getSourcePhotoKey()).startsWith("frames/400000/source/").endsWith(".jpg");
+		assertThat(saved.getSourcePhotoName()).isEqualTo("foto.jpg");
 	}
 
 	@Test
 	void UploadFrameImage_WhenFileIsJpeg() throws Exception {
 		mockMvc.perform(multipart(HttpMethod.PUT, "/v1/frames/400000/image")
 						.file(new MockMultipartFile("file", "marco.jpg", "image/jpeg", new byte[] { 1 }))
+						.file(jpg())
 						.header(HttpHeaders.AUTHORIZATION, bearerToken()))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value(containsString("PNG o WEBP")));
@@ -97,6 +106,7 @@ class FrameImageE2ETest {
 	void UploadFrameImage_WhenFrameDoesNotExist() throws Exception {
 		mockMvc.perform(multipart(HttpMethod.PUT, "/v1/frames/999999/image")
 						.file(png())
+						.file(jpg())
 						.header(HttpHeaders.AUTHORIZATION, bearerToken()))
 				.andExpect(status().isNotFound());
 
@@ -110,6 +120,7 @@ class FrameImageE2ETest {
 
 		mockMvc.perform(multipart(HttpMethod.PUT, "/v1/frames/400000/image")
 						.file(png())
+						.file(jpg())
 						.header(HttpHeaders.AUTHORIZATION, bearerToken()))
 				.andExpect(status().isOk());
 
@@ -127,6 +138,25 @@ class FrameImageE2ETest {
 						.header(HttpHeaders.AUTHORIZATION, bearerToken()))
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.message").value("El marco no tiene una foto cargada"));
+	}
+
+	@Test
+	void GetFrameSourcePhoto_Successful() throws Exception {
+		when(r2StorageClient.presignedGetUrl(any()))
+				.thenReturn(new PresignedUrl("https://r2.example/original", LocalDateTime.now().plusMinutes(15)));
+
+		mockMvc.perform(multipart(HttpMethod.PUT, "/v1/frames/400000/image")
+						.file(png())
+						.file(jpg())
+						.header(HttpHeaders.AUTHORIZATION, bearerToken()))
+				.andExpect(status().isOk());
+
+		mockMvc.perform(get("/v1/frames/400000/image/original")
+						.header(HttpHeaders.AUTHORIZATION, bearerToken()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.url").value("https://r2.example/original"))
+				.andExpect(jsonPath("$.fileName").value("foto.jpg"))
+				.andExpect(jsonPath("$.contentType").value("image/jpeg"));
 	}
 
 	@Test
