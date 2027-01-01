@@ -97,9 +97,9 @@ class SelfPrescriptionE2ETest {
 
 		Long applicantA = applicantRepository.findByDni(DNI_A).orElseThrow().getId();
 		Long applicantB = applicantRepository.findByDni(DNI_B).orElseThrow().getId();
-		assertThat(prescriptionRepository.findByApplicantId(applicantA))
+		assertThat(prescriptionRepository.findByApplicantIdOrderByCreatedAtDesc(applicantA))
 				.singleElement().satisfies(prescription -> assertThat(prescription.hasFile()).isTrue());
-		assertThat(prescriptionRepository.findByApplicantId(applicantB)).isEmpty();
+		assertThat(prescriptionRepository.findByApplicantIdOrderByCreatedAtDesc(applicantB)).isEmpty();
 
 		mockMvc.perform(get("/v1/me/prescriptions").header(HttpHeaders.AUTHORIZATION, tokenA))
 				.andExpect(status().isOk())
@@ -116,7 +116,7 @@ class SelfPrescriptionE2ETest {
 				.andExpect(status().isBadRequest());
 
 		Long applicantId = applicantRepository.findByDni(DNI_A).orElseThrow().getId();
-		assertThat(prescriptionRepository.findByApplicantId(applicantId)).isEmpty();
+		assertThat(prescriptionRepository.findByApplicantIdOrderByCreatedAtDesc(applicantId)).isEmpty();
 	}
 
 	@Test

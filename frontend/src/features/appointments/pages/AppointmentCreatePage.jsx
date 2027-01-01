@@ -96,7 +96,7 @@ export function AppointmentCreatePage() {
             <p className="mt-2 text-sm text-slate-500">
               {formatDateTime(created.scheduledAt)} · Queda pendiente de pago: todavía no está
               confirmado ni se envió ningún email. El beneficiario tiene que subir el comprobante del
-              bono contribución desde su portal; la confirmación le llega por email
+              comprobante de la seña desde su portal; la confirmación le llega por email
               {applicant?.email ? ` (${applicant.email})` : ''} cuando se apruebe.
               {!applicant?.email && ' No tiene email cargado: avisale por teléfono.'}
             </p>

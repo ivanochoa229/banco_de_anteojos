@@ -139,7 +139,7 @@ public class ApplicantServiceHandler implements ApplicantService {
 	@Override
 	public List<PrescriptionResponseDto> listPrescriptions(Long applicantId) {
 		findApplicant(applicantId);
-		return prescriptionRepository.findByApplicantId(applicantId).stream().map(this::toResponse).toList();
+		return prescriptionRepository.findByApplicantIdOrderByCreatedAtDesc(applicantId).stream().map(this::toResponse).toList();
 	}
 
 	@Override

@@ -14,6 +14,9 @@ export const assignmentsApi = {
   // del día. Cada ítem es { assignment, applicantName, frameSealCode }.
   list: ({ live, page, size } = {}) =>
     apiFetch(withQuery('/v1/assignments', { live: live || undefined, page, size })),
+  // Registro de bonos contribución (solo administrador). from y to son YYYY-MM-DD, inclusivos.
+  listContributions: ({ from, to, page, size } = {}) =>
+    apiFetch(withQuery('/v1/contributions', { from, to, page, size })),
   get: (assignmentId) => apiFetch(`/v1/assignments/${assignmentId}`),
   // La asignación se crea colgando del beneficiario, igual que en el backend.
   listByApplicant: (applicantId) => apiFetch(`/v1/applicants/${applicantId}/assignments`),

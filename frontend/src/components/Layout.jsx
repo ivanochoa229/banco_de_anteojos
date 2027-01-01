@@ -43,6 +43,7 @@ const ADMIN_NAV_ROW_2 = [
   { to: '/admin/catalogo', label: 'Catálogo de Sol', matchPrefix: ['/admin/catalogo', '/catalog'] },
   { to: '/admin/probador', label: 'Probador Virtual', matchPrefix: ['/admin/probador', '/try-on'] },
   { to: '/admin/indicadores', label: 'Indicadores', matchPrefix: ['/admin/indicadores', '/indicators'] },
+  { to: '/admin/bonos', label: 'Bonos Contribución', matchPrefix: ['/admin/bonos'] },
 ]
 
 export function Layout({ children }) {
@@ -143,7 +144,8 @@ export function Layout({ children }) {
                   ))}
                 </nav>
 
-                <nav className="grid grid-cols-5 gap-3">
+                {/* El administrador tiene un ítem más (bonos). */}
+                <nav className={`grid gap-3 ${row2.length === 6 ? 'grid-cols-6' : 'grid-cols-5'}`}>
                   {row2.map((item) => (
                     <NavLink
                       key={item.to}

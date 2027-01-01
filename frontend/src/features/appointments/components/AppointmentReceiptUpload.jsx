@@ -17,7 +17,7 @@ function validateFile(file) {
 }
 
 /**
- * El turno queda pendiente hasta subir el comprobante de la transferencia del bono contribución
+ * El turno queda pendiente hasta subir el comprobante de la transferencia de la seña del turno
  * (evita que agenden turnos sin intención de venir). Subirlo no confirma el turno todavía: queda
  * pendiente de revisión, un administrativo lo revisa y recién ahí lo aprueba o lo cancela.
  */
@@ -45,7 +45,7 @@ export function AppointmentReceiptUpload({ appointmentId }) {
 
   return (
     <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
-      <p className="font-medium text-amber-800">Falta confirmar con el comprobante del bono contribución</p>
+      <p className="font-medium text-amber-800">Falta confirmar con el comprobante de la seña del turno</p>
       <p className="mt-1 text-amber-700">
         Transferí a alias <span className="font-semibold">{BANK_ACCOUNT.alias}</span> (CBU{' '}
         {BANK_ACCOUNT.cbu}, {BANK_ACCOUNT.titular}) y subí el comprobante. Un administrativo lo

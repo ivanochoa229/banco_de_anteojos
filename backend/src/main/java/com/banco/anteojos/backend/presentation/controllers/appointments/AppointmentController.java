@@ -85,7 +85,7 @@ public class AppointmentController {
 		return appointmentOrchestrator.registerAttendance(appointmentId, request.attended());
 	}
 
-	/** Para que el operador revise offline el comprobante del bono contribución. */
+	/** Para que el operador revise offline el comprobante de la seña del turno. */
 	@GetMapping("/{appointmentId}/receipt")
 	public AppointmentReceiptResponseDto getReceipt(@PathVariable Long appointmentId) {
 		return appointmentOrchestrator.getReceipt(appointmentId);

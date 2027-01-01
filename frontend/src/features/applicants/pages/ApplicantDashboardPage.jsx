@@ -144,7 +144,7 @@ export function ApplicantDashboardPage() {
                 </div>
                 {upcomingAppointment.status === 'PENDING_PAYMENT' && (
                   <p className="mt-2 text-xs font-semibold text-amber-700">
-                    Falta subir el comprobante del bono contribución para confirmarlo.
+                    Falta subir el comprobante de la seña del turno para confirmarlo.
                   </p>
                 )}
                 <p className="mt-2 text-xs text-slate-500">

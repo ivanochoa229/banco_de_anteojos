@@ -14,6 +14,7 @@ import { MyAppointmentsPage } from '../features/appointments/pages/MyAppointment
 import { AssignmentCreatePage } from '../features/assignments/pages/AssignmentCreatePage'
 import { AssignmentDetailPage } from '../features/assignments/pages/AssignmentDetailPage'
 import { AssignmentsQueuePage } from '../features/assignments/pages/AssignmentsQueuePage'
+import { ContributionsPage } from '../features/assignments/pages/ContributionsPage'
 import { MyStatusPage } from '../features/assignments/pages/MyStatusPage'
 import { LoginPage } from '../features/auth/pages/LoginPage'
 import { RegisterPage } from '../features/auth/pages/RegisterPage'
@@ -156,6 +157,7 @@ export function AppRoutes() {
           />
           <Route path="/admin/asignaciones" element={<AssignmentsQueuePage />} />
           <Route path="/admin/asignaciones/:assignmentId" element={<AssignmentDetailPage />} />
+          <Route path="/admin/bonos" element={<ContributionsPage />} />
           <Route path="/admin/turnos" element={<AppointmentsAgendaPage />} />
           <Route path="/admin/dias-de-atencion" element={<AppointmentDaysPage />} />
           <Route path="/admin/donantes" element={<DonorsListPage />} />

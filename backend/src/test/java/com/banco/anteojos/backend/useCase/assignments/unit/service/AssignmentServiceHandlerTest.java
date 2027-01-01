@@ -75,7 +75,7 @@ class AssignmentServiceHandlerTest {
 		when(assignmentRepository.save(any(Assignment.class))).thenAnswer(inv -> inv.getArgument(0));
 
 		AssignmentCreationResponseDto response = assignmentServiceHandler.createAssignment(1L,
-				new AssignmentCreationRequestDto(7L, 3L, "retira el jueves"), null, USER_ID);
+				new AssignmentCreationRequestDto(7L, 3L, "retira el jueves", null), null, USER_ID);
 
 		assertThat(response.assignment().applicantId()).isEqualTo(1L);
 		assertThat(response.assignment().frameId()).isEqualTo(7L);
@@ -91,7 +91,7 @@ class AssignmentServiceHandlerTest {
 
 		// La advertencia no frena la asignación: solo viaja en la respuesta para el operador.
 		AssignmentCreationResponseDto response = assignmentServiceHandler.createAssignment(1L,
-				new AssignmentCreationRequestDto(7L, 3L, null), "Falta la negativa de ANSES", USER_ID);
+				new AssignmentCreationRequestDto(7L, 3L, null, null), "Falta la negativa de ANSES", USER_ID);
 
 		assertThat(response.eligibilityWarning()).isEqualTo("Falta la negativa de ANSES", USER_ID);
 	}

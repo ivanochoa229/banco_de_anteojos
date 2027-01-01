@@ -47,7 +47,7 @@ public class SelfAppointmentController {
 		return appointmentOrchestrator.listAppointmentsByApplicant(currentUserService.getApplicantId());
 	}
 
-	// PUT y no POST: confirma el turno con el comprobante del bono contribución.
+	// PUT y no POST: confirma el turno con el comprobante de la seña del turno.
 	@PutMapping("/{appointmentId}/receipt")
 	public AppointmentResponseDto confirm(@PathVariable Long appointmentId,
 			@RequestParam("file") MultipartFile file) {

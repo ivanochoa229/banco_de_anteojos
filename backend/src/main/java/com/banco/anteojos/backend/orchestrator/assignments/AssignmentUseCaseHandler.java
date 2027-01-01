@@ -1,5 +1,6 @@
 package com.banco.anteojos.backend.orchestrator.assignments;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.data.domain.Pageable;
@@ -10,6 +11,9 @@ import com.banco.anteojos.backend.business.applicants.ApplicantService;
 import com.banco.anteojos.backend.business.applicants.dto.response.ApplicantResponseDto;
 import com.banco.anteojos.backend.business.applicants.dto.response.EligibilityResponseDto;
 import com.banco.anteojos.backend.business.assignments.AssignmentService;
+import com.banco.anteojos.backend.business.assignments.ContributionService;
+import com.banco.anteojos.backend.business.assignments.dto.response.ContributionListItemResponseDto;
+import com.banco.anteojos.backend.business.assignments.dto.response.ContributionRecordDto;
 import com.banco.anteojos.backend.business.assignments.FrameReservationService;
 import com.banco.anteojos.backend.business.assignments.dto.request.AssignmentCreationRequestDto;
 import com.banco.anteojos.backend.business.assignments.dto.request.DeliveryPhotoUploadRequestDto;
@@ -40,6 +44,7 @@ import lombok.RequiredArgsConstructor;
 public class AssignmentUseCaseHandler implements AssignmentUseCaseOrchestrator {
 
 	private final AssignmentService assignmentService;
+	private final ContributionService contributionService;
 	private final FrameReservationService frameReservationService;
 	private final ApplicantService applicantService;
 	private final FrameService frameService;
@@ -60,7 +65,11 @@ public class AssignmentUseCaseHandler implements AssignmentUseCaseOrchestrator {
 		// asignado, reservado por otro) y así no queda una asignación colgada.
 		frameService.markAsAssigned(request.frameId(), reservedFrameId);
 		EligibilityResponseDto eligibility = applicantService.checkEligibility(applicantId);
-		return assignmentService.createAssignment(applicantId, request, eligibility.warning(), userId);
+		AssignmentCreationResponseDto created = assignmentService.createAssignment(applicantId, request,
+				eligibility.warning(), userId);
+		// En la misma transacción: no hay solicitud confirmada sin su bono o eximición.
+		contributionService.register(created.assignment().id(), request.contribution(), userId);
+		return created;
 	}
 
 	@Override
@@ -70,7 +79,8 @@ public class AssignmentUseCaseHandler implements AssignmentUseCaseOrchestrator {
 		FrameResponseDto frame = frameService.getFrame(assignment.frameId());
 		AssignmentResponsibleIdsDto responsibleIds = assignmentService.getResponsibleIds(assignmentId);
 		return assignmentService.buildDetail(assignment, applicant, frame, donorService.getDonor(frame.donorId()),
-				responsibleIds, securityService.getUserNames(responsibleIds.distinctValues()));
+				responsibleIds, securityService.getUserNames(responsibleIds.distinctValues()),
+				contributionService.findByAssignment(assignmentId));
 	}
 
 	@Override
@@ -79,6 +89,16 @@ public class AssignmentUseCaseHandler implements AssignmentUseCaseOrchestrator {
 		return assignmentService.buildListItems(assignments,
 				applicantService.getFullNames(assignments.distinctValues(AssignmentResponseDto::applicantId)),
 				frameService.getSealCodes(assignments.distinctValues(AssignmentResponseDto::frameId)));
+	}
+
+	@Override
+	public PageResponseDto<ContributionListItemResponseDto> listContributions(LocalDate from, LocalDate to,
+			Pageable pageable) {
+		PageResponseDto<ContributionRecordDto> records = contributionService.list(from, to, pageable);
+		return contributionService.buildListItems(records,
+				applicantService.getFullNames(records.distinctValues(ContributionRecordDto::applicantId)),
+				frameService.getSealCodes(records.distinctValues(ContributionRecordDto::frameId)),
+				securityService.getUserNames(records.distinctValues(ContributionRecordDto::registeredByUserId)));
 	}
 
 	@Override

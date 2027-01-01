@@ -57,6 +57,7 @@ public class SecurityConfig {
 						.requestMatchers(HttpMethod.GET, "/v1/frames/**").hasAnyRole("ADMIN", "OPERATOR", "APPLICANT")
 						.requestMatchers("/v1/frames/**").hasAnyRole("ADMIN", "OPERATOR")
 						.requestMatchers("/v1/assignments/**").hasAnyRole("ADMIN", "OPERATOR")
+						.requestMatchers("/v1/contributions/**").hasRole("ADMIN")
 						.requestMatchers("/v1/appointments/**").hasAnyRole("ADMIN", "OPERATOR")
 						.requestMatchers("/v1/appointment-days/**").hasAnyRole("ADMIN", "OPERATOR")
 						// Público a propósito: 17TRACK no puede mandar JWT; lo autentica la

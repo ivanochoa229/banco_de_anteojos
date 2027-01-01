@@ -15,6 +15,7 @@ import com.banco.anteojos.backend.business.assignments.dto.response.AssignmentDe
 import com.banco.anteojos.backend.business.assignments.dto.response.AssignmentListItemResponseDto;
 import com.banco.anteojos.backend.business.assignments.dto.response.AssignmentResponseDto;
 import com.banco.anteojos.backend.business.assignments.dto.response.AssignmentResponsibleIdsDto;
+import com.banco.anteojos.backend.business.assignments.dto.response.ContributionResponseDto;
 import com.banco.anteojos.backend.business.assignments.dto.response.DeliveryPhotoResponseDto;
 import com.banco.anteojos.backend.business.assignments.dto.response.MonthlyDeliveryResponseDto;
 import com.banco.anteojos.backend.business.common.dto.response.PageResponseDto;
@@ -61,7 +62,7 @@ public interface AssignmentService {
 	/** Arma la trazabilidad con los datos que el orchestrator ya resolvió en cada dominio. */
 	AssignmentDetailResponseDto buildDetail(AssignmentResponseDto assignment, ApplicantResponseDto applicant,
 			FrameResponseDto frame, DonorResponseDto donor, AssignmentResponsibleIdsDto responsibleIds,
-			Map<Long, String> userNames);
+			Map<Long, String> userNames, ContributionResponseDto contribution);
 
 	/** Quién registró cada hito; los nombres los resuelve el orchestrator en el dominio security. */
 	AssignmentResponsibleIdsDto getResponsibleIds(Long assignmentId);

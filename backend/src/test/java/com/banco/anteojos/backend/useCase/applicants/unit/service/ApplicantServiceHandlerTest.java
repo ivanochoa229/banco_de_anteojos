@@ -203,7 +203,7 @@ class ApplicantServiceHandlerTest {
 	@Test
 	void ListPrescriptions_Successful() {
 		when(applicantRepository.findById(1L)).thenReturn(Optional.of(applicant()));
-		when(prescriptionRepository.findByApplicantId(1L)).thenReturn(List.of(
+		when(prescriptionRepository.findByApplicantIdOrderByCreatedAtDesc(1L)).thenReturn(List.of(
 				new Prescription(1L, new BigDecimal("-1.25"), null, null, null, null, null)));
 
 		List<PrescriptionResponseDto> response = applicantServiceHandler.listPrescriptions(1L);
