@@ -53,7 +53,7 @@ export function AssignmentActions({ assignment, onMilestone, onCancel, isPending
         <Button
           type="submit"
           disabled={isPending}
-          className="bg-red-700 px-3 py-2 text-sm hover:bg-red-800"
+          className="bg-red-700 px-3 py-2 text-sm text-white hover:bg-red-800"
         >
           {isPending ? 'Cancelando…' : 'Confirmar'}
         </Button>
