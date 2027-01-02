@@ -230,6 +230,49 @@ class AssignmentE2ETest {
 				eq("A-1001"), isNull());
 	}
 
+	@Test
+	void SendAllToOptician_Successful() throws Exception {
+		Long assignmentId = createAssignment(AVAILABLE_FRAME_ID);
+		mockMvc.perform(get("/v1/assignments?pendingDispatch=true")
+						.header(HttpHeaders.AUTHORIZATION, bearerToken()))
+				.andExpect(jsonPath("$.totalElements").value(1));
+
+		mockMvc.perform(put("/v1/assignments/optician-dispatch")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"assignmentIds\": [%d]}".formatted(assignmentId))
+						.header(HttpHeaders.AUTHORIZATION, bearerToken()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].sentToOpticianAt").isNotEmpty());
+
+		assertThat(frameStatus(AVAILABLE_FRAME_ID)).isEqualTo(FrameStatus.AT_OPTICIAN);
+		mockMvc.perform(get("/v1/assignments?pendingDispatch=true")
+						.header(HttpHeaders.AUTHORIZATION, bearerToken()))
+				.andExpect(jsonPath("$.totalElements").value(0));
+	}
+
+	@Test
+	void SendAllToOptician_WhenOneDoesNotExist() throws Exception {
+		Long assignmentId = createAssignment(AVAILABLE_FRAME_ID);
+
+		mockMvc.perform(put("/v1/assignments/optician-dispatch")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"assignmentIds\": [%d, 999999]}".formatted(assignmentId))
+						.header(HttpHeaders.AUTHORIZATION, bearerToken()))
+				.andExpect(status().isNotFound());
+
+		assertThat(assignmentRepository.findById(assignmentId).orElseThrow().getSentToOpticianAt()).isNull();
+		assertThat(frameStatus(AVAILABLE_FRAME_ID)).isEqualTo(FrameStatus.ASSIGNED);
+	}
+
+	@Test
+	void SendAllToOptician_WithEmptyList() throws Exception {
+		mockMvc.perform(put("/v1/assignments/optician-dispatch")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"assignmentIds\": []}")
+						.header(HttpHeaders.AUTHORIZATION, bearerToken()))
+				.andExpect(status().isBadRequest());
+	}
+
 	/** Lleva la asignación hasta "lista para entregar" (volvió de la óptica). */
 	private Long readyAssignment() throws Exception {
 		Long assignmentId = createAssignment(AVAILABLE_FRAME_ID);

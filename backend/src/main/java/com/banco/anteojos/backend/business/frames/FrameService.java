@@ -72,6 +72,8 @@ public interface FrameService {
 
 	FrameResponseDto markAsAtOptician(Long frameId);
 
+	void markAllAsAtOptician(Collection<Long> frameIds);
+
 	FrameResponseDto markAsReady(Long frameId);
 
 	FrameResponseDto markAsDelivered(Long frameId);

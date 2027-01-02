@@ -1,6 +1,7 @@
 package com.banco.anteojos.backend.presentation.controllers.assignments;
 
 import java.io.IOException;
+import java.util.List;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.banco.anteojos.backend.business.assignments.dto.request.AssignmentCancellationRequestDto;
 import com.banco.anteojos.backend.business.assignments.dto.request.DeliveryPhotoUploadRequestDto;
+import com.banco.anteojos.backend.business.assignments.dto.request.OpticianDispatchRequestDto;
 import com.banco.anteojos.backend.business.assignments.dto.response.AssignmentDetailResponseDto;
 import com.banco.anteojos.backend.business.assignments.dto.response.AssignmentListItemResponseDto;
 import com.banco.anteojos.backend.business.assignments.dto.response.AssignmentResponseDto;
@@ -47,9 +49,10 @@ public class AssignmentController {
 	 */
 	@GetMapping
 	public PageResponseDto<AssignmentListItemResponseDto> list(@RequestParam(defaultValue = "false") boolean live,
+			@RequestParam(defaultValue = "false") boolean pendingDispatch,
 			@RequestParam(defaultValue = "0") @PositiveOrZero int page,
 			@RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-		return assignmentOrchestrator.listAssignments(live, PageRequest.of(page, size));
+		return assignmentOrchestrator.listAssignments(live, pendingDispatch, PageRequest.of(page, size));
 	}
 
 	/** Trazabilidad end-to-end del par de anteojos: donante, marco, beneficiario y cada hito (RF-16). */
@@ -61,6 +64,12 @@ public class AssignmentController {
 	@PutMapping("/{assignmentId}/optician-dispatch")
 	public AssignmentResponseDto sendToOptician(@PathVariable Long assignmentId) {
 		return assignmentOrchestrator.sendToOptician(assignmentId, currentUserService.getUserId());
+	}
+
+	/** Envío de varios marcos juntos: salen todos o no sale ninguno. */
+	@PutMapping("/optician-dispatch")
+	public List<AssignmentResponseDto> sendAllToOptician(@Valid @RequestBody OpticianDispatchRequestDto request) {
+		return assignmentOrchestrator.sendAllToOptician(request.assignmentIds(), currentUserService.getUserId());
 	}
 
 	@PutMapping("/{assignmentId}/optician-return")
