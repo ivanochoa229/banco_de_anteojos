@@ -223,7 +223,7 @@ class AssignmentServiceHandlerTest {
 	void ListAssignments_WhenOnlyLive() {
 		when(assignmentRepository.findLive(PAGE)).thenReturn(new PageImpl<>(List.of(assignment()), PAGE, 1));
 
-		assertThat(assignmentServiceHandler.listAssignments(true, PAGE).content()).hasSize(1);
+		assertThat(assignmentServiceHandler.listAssignments(true, false, PAGE).content()).hasSize(1);
 		verify(assignmentRepository).findLive(PAGE);
 	}
 
@@ -232,13 +232,13 @@ class AssignmentServiceHandlerTest {
 		when(assignmentRepository.findAllByOrderByAssignedAtDescIdDesc(PAGE))
 				.thenReturn(new PageImpl<>(List.of(assignment()), PAGE, 1));
 
-		assertThat(assignmentServiceHandler.listAssignments(false, PAGE).content()).hasSize(1);
+		assertThat(assignmentServiceHandler.listAssignments(false, false, PAGE).content()).hasSize(1);
 	}
 
 	@Test
 	void BuildListItems_AttachesApplicantNameAndSealCode() {
 		when(assignmentRepository.findLive(PAGE)).thenReturn(new PageImpl<>(List.of(assignment()), PAGE, 1));
-		PageResponseDto<AssignmentResponseDto> assignments = assignmentServiceHandler.listAssignments(true, PAGE);
+		PageResponseDto<AssignmentResponseDto> assignments = assignmentServiceHandler.listAssignments(true, false, PAGE);
 
 		PageResponseDto<AssignmentListItemResponseDto> response = assignmentServiceHandler.buildListItems(
 				assignments, Map.of(1L, "Pérez, Juan"), Map.of(7L, "PR-0007"));
@@ -252,7 +252,7 @@ class AssignmentServiceHandlerTest {
 	@Test
 	void BuildListItems_WhenReferenceNoLongerExists() {
 		when(assignmentRepository.findLive(PAGE)).thenReturn(new PageImpl<>(List.of(assignment()), PAGE, 1));
-		PageResponseDto<AssignmentResponseDto> assignments = assignmentServiceHandler.listAssignments(true, PAGE);
+		PageResponseDto<AssignmentResponseDto> assignments = assignmentServiceHandler.listAssignments(true, false, PAGE);
 
 		PageResponseDto<AssignmentListItemResponseDto> response = assignmentServiceHandler.buildListItems(
 				assignments, Map.of(), Map.of());

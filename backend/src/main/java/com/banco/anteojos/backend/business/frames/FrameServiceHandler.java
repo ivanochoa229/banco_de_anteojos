@@ -228,6 +228,11 @@ public class FrameServiceHandler implements FrameService {
 	}
 
 	@Override
+	public void markAllAsAtOptician(Collection<Long> frameIds) {
+		frameIds.forEach(this::markAsAtOptician);
+	}
+
+	@Override
 	public FrameResponseDto markAsReady(Long frameId) {
 		return transition(frameId, Frame::markAsReady);
 	}

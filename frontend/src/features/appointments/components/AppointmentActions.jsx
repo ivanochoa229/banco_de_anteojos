@@ -4,6 +4,14 @@ import { Input } from '../../../components/Input'
 import { Select } from '../../../components/Select'
 import { appointmentDayLabel } from '../labels'
 
+// Todas las acciones de la fila comparten tamaño; el color marca la jerarquía.
+const ACTION = 'rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition'
+const ACTION_PRIMARY = `${ACTION} border-orange-600 bg-orange-600 text-white hover:bg-orange-700`
+const ACTION_APPROVE = `${ACTION} border-green-600 bg-white text-green-700 hover:bg-green-50`
+const ACTION_DANGER = `${ACTION} border-slate-200 bg-white text-red-700 hover:border-red-300 hover:bg-red-50`
+const ACTION_QUIET = `${ACTION} border-transparent text-slate-500 hover:bg-slate-100 hover:text-slate-800`
+const ROW = 'flex items-center gap-1.5 whitespace-nowrap'
+
 /**
  * Acciones de un turno. En PENDING_PAYMENT solo se espera el comprobante (o se cancela para liberar
  * la franja). En PENDING_REVIEW el administrativo revisó el comprobante: aprueba (queda
@@ -20,6 +28,7 @@ export function AppointmentActions({
   onCancel,
   onAttendance,
   onApprove,
+  onAttend,
   isPending,
 }) {
   // 'idle' | 'rescheduling' | 'cancelling'
@@ -27,9 +36,15 @@ export function AppointmentActions({
   const [newDayId, setNewDayId] = useState('')
   const [reason, setReason] = useState('')
 
+  const attendButton = onAttend && ['SCHEDULED', 'COMPLETED'].includes(appointment.status) && (
+    <button type="button" onClick={onAttend} className={ACTION_PRIMARY}>
+      Atender
+    </button>
+  )
+
   const isActionable = ['SCHEDULED', 'PENDING_REVIEW', 'PENDING_PAYMENT'].includes(appointment.status)
   if (!isActionable) {
-    return <span className="text-sm text-slate-400">—</span>
+    return attendButton || <span className="text-sm text-slate-400">—</span>
   }
 
   if (mode === 'rescheduling') {
@@ -94,7 +109,7 @@ export function AppointmentActions({
         <Button
           type="submit"
           disabled={isPending}
-          className="bg-red-700 px-3 py-2 text-sm hover:bg-red-800"
+          className="bg-red-700 px-3 py-2 text-sm text-white hover:bg-red-800"
         >
           {isPending ? 'Cancelando…' : 'Confirmar'}
         </Button>
@@ -109,77 +124,43 @@ export function AppointmentActions({
     )
   }
 
+  const button = (label, className, onClick) => (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={isPending}
+      className={`${className} disabled:opacity-60`}
+    >
+      {label}
+    </button>
+  )
+
   if (appointment.status === 'PENDING_PAYMENT') {
     return (
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="text-sm text-slate-500">Esperando el comprobante</span>
-        <button
-          type="button"
-          onClick={() => setMode('cancelling')}
-          disabled={isPending}
-          className="text-sm font-medium text-red-700 hover:underline disabled:opacity-60"
-        >
-          Cancelar
-        </button>
+      <div className={ROW}>
+        <span className="mr-1 text-xs text-slate-500">Esperando el comprobante</span>
+        {button('Cancelar', ACTION_DANGER, () => setMode('cancelling'))}
       </div>
     )
   }
 
   if (appointment.status === 'PENDING_REVIEW') {
     return (
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          onClick={onApprove}
-          disabled={isPending}
-          className="bg-green-700 px-3 py-2 text-sm hover:bg-green-800"
-        >
-          Aprobar
-        </Button>
-        <button
-          type="button"
-          onClick={() => setMode('cancelling')}
-          disabled={isPending}
-          className="text-sm font-medium text-red-700 hover:underline disabled:opacity-60"
-        >
-          Cancelar
-        </button>
+      <div className={ROW}>
+        {button('Aprobar', ACTION_APPROVE, onApprove)}
+        {button('Cancelar', ACTION_DANGER, () => setMode('cancelling'))}
       </div>
     )
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button
-        onClick={() => onAttendance(true)}
-        disabled={isPending}
-        className="bg-green-700 px-3 py-2 text-sm hover:bg-green-800"
-      >
-        Asistió
-      </Button>
-      <button
-        type="button"
-        onClick={() => onAttendance(false)}
-        disabled={isPending}
-        className="text-sm font-medium text-red-700 hover:underline disabled:opacity-60"
-      >
-        Faltó
-      </button>
-      <button
-        type="button"
-        onClick={() => setMode('rescheduling')}
-        disabled={isPending}
-        className="text-sm font-medium text-slate-500 hover:underline disabled:opacity-60"
-      >
-        Reprogramar
-      </button>
-      <button
-        type="button"
-        onClick={() => setMode('cancelling')}
-        disabled={isPending}
-        className="text-sm font-medium text-slate-500 hover:underline disabled:opacity-60"
-      >
-        Cancelar
-      </button>
+    <div className={ROW}>
+      {attendButton}
+      {button('Asistió', ACTION_APPROVE, () => onAttendance(true))}
+      {button('Faltó', ACTION_DANGER, () => onAttendance(false))}
+      <span aria-hidden="true" className="mx-1 h-5 w-px bg-slate-200" />
+      {button('Reprogramar', ACTION_QUIET, () => setMode('rescheduling'))}
+      {button('Cancelar', ACTION_QUIET, () => setMode('cancelling'))}
     </div>
   )
 }

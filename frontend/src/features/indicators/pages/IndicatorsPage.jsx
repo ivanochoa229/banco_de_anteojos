@@ -73,7 +73,7 @@ export function IndicatorsPage() {
         <Button
           type="button"
           onClick={handleClear}
-          className="bg-slate-600 px-3 py-2.5 text-sm hover:bg-slate-700"
+          className="border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 hover:border-orange-300 hover:text-orange-700"
         >
           Limpiar
         </Button>

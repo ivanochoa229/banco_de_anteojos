@@ -33,7 +33,8 @@ public interface AssignmentService {
 
 	AssignmentResponseDto getAssignment(Long assignmentId);
 
-	PageResponseDto<AssignmentResponseDto> listAssignments(boolean onlyLive, Pageable pageable);
+	PageResponseDto<AssignmentResponseDto> listAssignments(boolean onlyLive, boolean pendingDispatch,
+			Pageable pageable);
 
 	/**
 	 * Arma las filas de la cola con los nombres que el orchestrator ya resolvió en applicants y
@@ -45,6 +46,9 @@ public interface AssignmentService {
 	List<AssignmentResponseDto> listAssignmentsByApplicant(Long applicantId);
 
 	AssignmentResponseDto sendToOptician(Long assignmentId, Long userId);
+
+	/** Falla entero si alguna no existe o ya no se puede enviar. */
+	List<AssignmentResponseDto> sendAllToOptician(List<Long> assignmentIds, Long userId);
 
 	AssignmentResponseDto returnFromOptician(Long assignmentId, Long userId);
 

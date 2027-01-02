@@ -186,7 +186,7 @@ export function ProductEditPage() {
                   <Button
                     onClick={() => discontinueMutation.mutate()}
                     disabled={discontinueMutation.isPending}
-                    className="bg-red-700 px-3 py-2 text-sm hover:bg-red-800"
+                    className="bg-red-700 px-3 py-2 text-sm text-white hover:bg-red-800"
                   >
                     {discontinueMutation.isPending ? 'Dando de baja…' : 'Confirmar baja'}
                   </Button>
@@ -201,7 +201,7 @@ export function ProductEditPage() {
               ) : (
                 <Button
                   onClick={() => setConfirmingDiscontinue(true)}
-                  className="bg-red-700 px-3 py-2 text-sm hover:bg-red-800"
+                  className="bg-red-700 px-3 py-2 text-sm text-white hover:bg-red-800"
                 >
                   Dar de baja
                 </Button>

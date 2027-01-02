@@ -12,8 +12,18 @@ async function nullIfNotFound(request) {
 export const assignmentsApi = {
   // Paginado (page desde 0). Con live=true trae solo las que siguen en curso: la cola de trabajo
   // del día. Cada ítem es { assignment, applicantName, frameSealCode }.
-  list: ({ live, page, size } = {}) =>
-    apiFetch(withQuery('/v1/assignments', { live: live || undefined, page, size })),
+  // Con pendingDispatch=true, solo las que todavía no salieron a la óptica.
+  list: ({ live, pendingDispatch, page, size } = {}) =>
+    apiFetch(
+      withQuery('/v1/assignments', {
+        live: live || undefined,
+        pendingDispatch: pendingDispatch || undefined,
+        page,
+        size,
+      }),
+    ),
+  sendAllToOptician: (assignmentIds) =>
+    apiFetch('/v1/assignments/optician-dispatch', { method: 'PUT', body: { assignmentIds } }),
   // Registro de bonos contribución (solo administrador). from y to son YYYY-MM-DD, inclusivos.
   listContributions: ({ from, to, page, size } = {}) =>
     apiFetch(withQuery('/v1/contributions', { from, to, page, size })),

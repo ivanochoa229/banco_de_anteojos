@@ -22,6 +22,11 @@ public interface AssignmentPostgresSqlRepository extends JpaRepository<Assignmen
 			+ "ORDER BY a.assignedAt DESC, a.id DESC")
 	Page<Assignment> findLive(Pageable pageable);
 
+	/** Asignadas que todavía no salieron a la óptica, primero las que esperan hace más. */
+	@Query("SELECT a FROM Assignment a WHERE a.sentToOpticianAt IS NULL AND a.deliveredAt IS NULL "
+			+ "AND a.cancelledAt IS NULL ORDER BY a.assignedAt, a.id")
+	Page<Assignment> findPendingDispatch(Pageable pageable);
+
 	@Query("SELECT COUNT(a) FROM Assignment a WHERE a.deliveredAt BETWEEN :from AND :to")
 	long countDelivered(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
 

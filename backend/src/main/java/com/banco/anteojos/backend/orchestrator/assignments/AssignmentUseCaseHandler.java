@@ -84,8 +84,10 @@ public class AssignmentUseCaseHandler implements AssignmentUseCaseOrchestrator {
 	}
 
 	@Override
-	public PageResponseDto<AssignmentListItemResponseDto> listAssignments(boolean onlyLive, Pageable pageable) {
-		PageResponseDto<AssignmentResponseDto> assignments = assignmentService.listAssignments(onlyLive, pageable);
+	public PageResponseDto<AssignmentListItemResponseDto> listAssignments(boolean onlyLive, boolean pendingDispatch,
+			Pageable pageable) {
+		PageResponseDto<AssignmentResponseDto> assignments = assignmentService.listAssignments(onlyLive, pendingDispatch,
+				pageable);
 		return assignmentService.buildListItems(assignments,
 				applicantService.getFullNames(assignments.distinctValues(AssignmentResponseDto::applicantId)),
 				frameService.getSealCodes(assignments.distinctValues(AssignmentResponseDto::frameId)));
@@ -113,6 +115,14 @@ public class AssignmentUseCaseHandler implements AssignmentUseCaseOrchestrator {
 		AssignmentResponseDto assignment = assignmentService.sendToOptician(assignmentId, userId);
 		frameService.markAsAtOptician(assignment.frameId());
 		return assignment;
+	}
+
+	@Override
+	@Transactional
+	public List<AssignmentResponseDto> sendAllToOptician(List<Long> assignmentIds, Long userId) {
+		List<AssignmentResponseDto> assignments = assignmentService.sendAllToOptician(assignmentIds, userId);
+		frameService.markAllAsAtOptician(assignments.stream().map(AssignmentResponseDto::frameId).toList());
+		return assignments;
 	}
 
 	@Override

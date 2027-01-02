@@ -21,13 +21,15 @@ public interface AssignmentUseCaseOrchestrator {
 
 	AssignmentDetailResponseDto getAssignment(Long assignmentId);
 
-	PageResponseDto<AssignmentListItemResponseDto> listAssignments(boolean onlyLive, Pageable pageable);
+	PageResponseDto<AssignmentListItemResponseDto> listAssignments(boolean onlyLive, boolean pendingDispatch, Pageable pageable);
 
 	PageResponseDto<ContributionListItemResponseDto> listContributions(LocalDate from, LocalDate to, Pageable pageable);
 
 	List<AssignmentResponseDto> listAssignmentsByApplicant(Long applicantId);
 
 	AssignmentResponseDto sendToOptician(Long assignmentId, Long userId);
+
+	List<AssignmentResponseDto> sendAllToOptician(List<Long> assignmentIds, Long userId);
 
 	AssignmentResponseDto returnFromOptician(Long assignmentId, Long userId);
 

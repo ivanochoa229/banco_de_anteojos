@@ -202,20 +202,12 @@ export function AppointmentsAgendaPage() {
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      {/* Sigue disponible tras marcar la asistencia: el orden no importa. */}
-                      {['SCHEDULED', 'COMPLETED'].includes(appointment.status) && (
-                        <button
-                          type="button"
-                          onClick={() => setAttending(appointment)}
-                          className="mb-2 block text-sm font-semibold text-orange-700 hover:underline"
-                        >
-                          Atender
-                        </button>
-                      )}
                       <AppointmentActions
                         appointment={appointment}
                         days={bookableDays}
                         isPending={isRowPending(appointment.id)}
+                        // Sigue disponible tras marcar la asistencia: el orden no importa.
+                        onAttend={() => setAttending(appointment)}
                         onReschedule={(appointmentDayId) =>
                           rescheduleMutation.mutate({ appointmentId: appointment.id, appointmentDayId })
                         }

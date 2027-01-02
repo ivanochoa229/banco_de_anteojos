@@ -65,10 +65,16 @@ public class AssignmentServiceHandler implements AssignmentService {
 	}
 
 	@Override
-	public PageResponseDto<AssignmentResponseDto> listAssignments(boolean onlyLive, Pageable pageable) {
-		Page<Assignment> assignments = onlyLive
-				? assignmentRepository.findLive(pageable)
-				: assignmentRepository.findAllByOrderByAssignedAtDescIdDesc(pageable);
+	public PageResponseDto<AssignmentResponseDto> listAssignments(boolean onlyLive, boolean pendingDispatch,
+			Pageable pageable) {
+		Page<Assignment> assignments;
+		if (pendingDispatch) {
+			assignments = assignmentRepository.findPendingDispatch(pageable);
+		} else if (onlyLive) {
+			assignments = assignmentRepository.findLive(pageable);
+		} else {
+			assignments = assignmentRepository.findAllByOrderByAssignedAtDescIdDesc(pageable);
+		}
 		return PageResponseDto.from(assignments.map(this::toResponse));
 	}
 
@@ -89,6 +95,17 @@ public class AssignmentServiceHandler implements AssignmentService {
 	@Override
 	public AssignmentResponseDto sendToOptician(Long assignmentId, Long userId) {
 		return transition(assignmentId, assignment -> assignment.sendToOptician(userId));
+	}
+
+	@Override
+	public List<AssignmentResponseDto> sendAllToOptician(List<Long> assignmentIds, Long userId) {
+		List<Long> ids = assignmentIds.stream().distinct().toList();
+		List<Assignment> assignments = assignmentRepository.findAllById(ids);
+		if (assignments.size() != ids.size()) {
+			throw new AssignmentNotFoundException();
+		}
+		assignments.forEach(assignment -> assignment.sendToOptician(userId));
+		return assignmentRepository.saveAll(assignments).stream().map(this::toResponse).toList();
 	}
 
 	@Override
